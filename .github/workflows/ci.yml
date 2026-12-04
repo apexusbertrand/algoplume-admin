@@ -1,0 +1,52 @@
+# Intégration continue : à chaque push et à chaque PR vers main.
+# Aucun secret requis : les tests tournent contre un faux Supabase (e2e/faux-supabase.ts).
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    name: Site (types, lint, tests, bout en bout)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: TypeScript strict
+        run: npm run typecheck
+      - name: ESLint (aucun any)
+        run: npm run lint
+      - name: Tests unitaires
+        run: npm test
+      - name: Navigateur des tests de bout en bout
+        run: npx playwright install --with-deps chromium
+      - name: Tests de bout en bout (faux Supabase)
+        run: npm run e2e
+      - name: Audit npm (dépendances livrées)
+        run: npm audit --omit=dev --audit-level=high
+
+  guards:
+    name: Garde-fous (secrets)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Aucun secret dans l'historique (gitleaks)
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git --redact --no-banner /repo
