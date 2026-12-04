@@ -1,0 +1,15 @@
+# Dépendances et builds
+node_modules/
+dist/
+playwright-report/
+test-results/
+
+# Variables d'environnement : .env.local pour le développement, jamais versionné
+.env
+.env.*
+!.env.example
+
+# Divers
+.DS_Store
+*.log
+coverage/
