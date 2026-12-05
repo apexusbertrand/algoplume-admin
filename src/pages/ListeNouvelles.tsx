@@ -257,7 +257,7 @@ function Filtres({
 
   function envoyer(e: FormEvent) {
     e.preventDefault();
-    // Un identifiant de nouvelle ouvre sa fiche ; un identifiant de lecteur filtre ses nouvelles.
+    // Un identifiant de nouvelle ou de génération ouvre la fiche ; un identifiant de lecteur filtre ses nouvelles.
     const saisie = b.q.trim();
     if (UUID.test(saisie)) {
       void naviguer(`/nouvelles/${saisie.toLowerCase()}`);
@@ -276,7 +276,7 @@ function Filtres({
     <form className="panneau-filtres" role="search" aria-label="Recherche et filtres des nouvelles" onSubmit={envoyer}>
       <div className="barre-recherche">
         <label htmlFor="q">Rechercher dans les titres et les textes</label>
-        <p id="aide-q" className="note">Ou saisir l’identifiant d’une nouvelle pour l’ouvrir, ou celui d’un lecteur (U-XXXXXXXX).</p>
+        <p id="aide-q" className="note">Ou saisir l’identifiant d’une nouvelle ou de sa génération pour l’ouvrir, ou celui d’un lecteur (U-XXXXXXXX).</p>
         <div className="ligne-recherche">
           <input id="q" type="search" aria-describedby="aide-q" maxLength={200} value={b.q} onChange={(e) => modifier({ q: e.target.value })} />
           <button type="submit" className="bouton-principal">

@@ -123,6 +123,11 @@ export function idNouvelle(i: number): string {
   return `33333333-3333-4333-8333-${String(i).padStart(12, '0')}`;
 }
 
+/** Identifiant de la génération (job) de la nouvelle i. */
+export function idGeneration(i: number): string {
+  return `55555555-5555-4555-8555-${String(i).padStart(12, '0')}`;
+}
+
 type LigneFausse = {
   id: string;
   created_at: string;
@@ -243,7 +248,7 @@ function ficheNouvelle(n: LigneFausse) {
     read_at: null,
     bibliotheque: true,
     generation: {
-      id: '44444444-4444-4444-8444-444444444444',
+      id: idGeneration(Number(n.id.slice(-12))),
       status: 'succeeded',
       criteria_requested: { duration_min: n.duration_min, intensites: { enigme: 3 } },
       target_words: n.target_words,
@@ -387,7 +392,8 @@ export async function installerFauxSupabase(page: Page, scenario: Scenario): Pro
           return repondre(200, { modeles: ['claude-sonnet-5-5', 'mistral-large-3'], versions: ['v2', 'v1'] });
         }
         const fiche = /^\/admin\/shorts\/([^/]+)(\/similar)?$/.exec(sousChemin);
-        const n = toutes.find((x) => x.id === fiche?.[1]);
+        // Comme l'API : la fiche se retrouve par l'identifiant de la nouvelle ou de sa génération.
+        const n = toutes.find((x) => x.id === fiche?.[1] || (!fiche?.[2] && idGeneration(Number(x.id.slice(-12))) === fiche?.[1]));
         if (!n) return repondre(404, { error: 'nouvelle_introuvable' });
         if (fiche?.[2]) {
           const proches = toutes.filter((x) => x.id !== n.id).slice(0, 2);

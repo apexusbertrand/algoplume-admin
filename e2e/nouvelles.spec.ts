@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-import { CODE_VALIDE, idNouvelle, installerFauxSupabase, NOMBRE_NOUVELLES, TITRE_PIEGE, type Journal } from './faux-supabase';
+import { CODE_VALIDE, idGeneration, idNouvelle, installerFauxSupabase, NOMBRE_NOUVELLES, TITRE_PIEGE, type Journal } from './faux-supabase';
 
 /** Connexion et second facteur (déjà enrôlé), en partant de l'adresse donnée. */
 async function entrer(page: Page, adresse = '/'): Promise<Journal> {
@@ -157,6 +157,13 @@ test('la recherche ouvre une fiche par son identifiant ou filtre par lecteur', a
   await page.getByRole('button', { name: 'Rechercher' }).click();
   await expect(page).toHaveURL(new RegExp(`/nouvelles/${idNouvelle(2)}$`));
   await expect(page.getByRole('heading', { name: 'La lettre effacée', level: 1 })).toBeVisible();
+
+  // L'identifiant d'une génération ouvre la fiche de sa nouvelle, à l'adresse de la nouvelle.
+  await page.getByRole('link', { name: '← Retour à la liste' }).click();
+  await page.getByLabel('Rechercher dans les titres et les textes').fill(idGeneration(0));
+  await page.getByRole('button', { name: 'Rechercher' }).click();
+  await expect(page).toHaveURL(new RegExp(`/nouvelles/${idNouvelle(0)}$`));
+  await expect(page.getByRole('heading', { name: 'Le gardien des brumes', level: 1 })).toBeVisible();
 
   await page.getByRole('link', { name: '← Retour à la liste' }).click();
   await page.getByLabel('Rechercher dans les titres et les textes').fill('U-7F3A9C21');

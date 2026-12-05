@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link, useLocation, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import type { FicheNouvelle as Fiche, LigneNouvelle, Proche } from '../api/nouvelles';
 import { clientNouvelles } from '../api/client';
 import { Attente, Erreur } from '../components/Message';
@@ -27,17 +27,23 @@ export function FicheNouvelle() {
   const location = useLocation();
   const origine = lireOrigine(location.state);
   const [etat, setEtat] = useState<Etat | null>(null);
+  const naviguer = useNavigate();
 
   useEffect(() => {
     let actif = true;
     clientNouvelles.lire(id).then(
-      (fiche) => actif && setEtat({ id, fiche }),
+      (fiche) => {
+        if (!actif) return;
+        setEtat({ id: fiche.id, fiche });
+        // Ouverte par l'identifiant de sa génération : l'adresse prend celui de la nouvelle.
+        if (fiche.id !== id) void naviguer(`/nouvelles/${fiche.id}`, { replace: true });
+      },
       (erreur: unknown) => actif && setEtat({ id, erreur: messageErreur(erreur) }),
     );
     return () => {
       actif = false;
     };
-  }, [id]);
+  }, [id, naviguer]);
 
   const courant = etat?.id === id ? etat : null;
   return (
