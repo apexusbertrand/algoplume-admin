@@ -1,4 +1,4 @@
-/* Palette d'Algoplume : bleu nuit et or, thème sombre. */
+/* Palette d'Algoplume : bleu nuit, velours et or, thème sombre uniquement. */
 :root {
   --fond: #11162e;
   --surface: #1b2347;
@@ -9,15 +9,27 @@
   --texte-secondaire: #b7bbd4;
   --or: #e8b04a;
   --or-appuye: #cf9a38;
+  --sur-or: #11162e;
   --desactive: #2a3258;
   --erreur: #ff8a80;
   --succes: #7fd4a6;
+
+  --police-titre: 'Literata', Georgia, 'Times New Roman', serif;
+  --police-texte: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --marge: 2rem;
+
   color-scheme: dark;
-  font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  font-family: var(--police-texte);
   font-size: 16px;
   line-height: 1.5;
   background: var(--fond);
   color: var(--texte);
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --marge: 1.25rem;
+  }
 }
 
 * {
@@ -29,8 +41,13 @@ body {
   min-height: 100vh;
 }
 
+img {
+  max-width: 100%;
+}
+
 a {
   color: var(--or);
+  text-underline-offset: 0.2em;
 }
 
 a:focus-visible,
@@ -41,22 +58,47 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+h1,
+h2 {
+  font-family: var(--police-titre);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--texte);
+}
+
 h1 {
-  font-size: 1.6rem;
+  font-size: 1.75rem;
+  line-height: 1.2;
   margin: 0 0 1rem;
 }
 
 h2 {
-  font-size: 1.15rem;
+  font-size: 1.375rem;
+  line-height: 1.3;
   margin: 2rem 0 0.75rem;
-  color: var(--texte);
 }
+
+.visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- En-tête des pages d'administration --- */
 
 .entete {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 2rem;
-  padding: 0.75rem 2rem;
+  gap: 0.5rem 2rem;
+  padding: 0.5rem var(--marge);
   background: var(--surface);
   border-bottom: 1px solid var(--filet);
 }
@@ -65,26 +107,232 @@ h2 {
   flex: 1;
 }
 
-.marque {
+.entete nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--texte);
   font-weight: 700;
+  text-decoration: none;
+}
+
+.entete nav a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--or);
+}
+
+.marque {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
   color: var(--texte);
   text-decoration: none;
+}
+
+.icone-marque {
+  display: block;
+  flex: none;
+  border-radius: 22%;
+  box-shadow: 0 0 0 1px rgba(232, 176, 74, 0.4);
+}
+
+.marque-nom {
+  font-family: var(--police-titre);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.marque-sous-titre {
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--filet);
+  color: var(--texte-secondaire);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 40rem) {
+  .marque-sous-titre {
+    display: none;
+  }
 }
 
 .contenu {
   max-width: 72rem;
   margin: 0 auto;
-  padding: 2rem;
+  padding: 2rem var(--marge);
 }
 
+/* Sur petit écran, la file (8 colonnes) défile dans la zone de contenu, pas toute la page. */
+@media (max-width: 60rem) {
+  .contenu {
+    overflow-x: auto;
+  }
+}
+
+/* Écrans d'une seule carte : accès réservé, administration indisponible, double authentification. */
 .page-etroite {
-  max-width: 26rem;
+  max-width: 28rem;
   margin: 4rem auto;
-  padding: 2rem;
+  padding: 2.25rem 2rem;
   background: var(--surface);
   border: 1px solid var(--filet);
-  border-radius: 12px;
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(4, 6, 18, 0.45);
 }
+
+@media (max-width: 40rem) {
+  .page-etroite {
+    margin: 1.5rem var(--marge);
+    padding: 1.75rem 1.25rem;
+  }
+}
+
+.page-etroite > .bouton-secondaire {
+  margin-top: 0.5rem;
+}
+
+.page-etroite > .bouton-lien {
+  display: block;
+  margin-top: 0.75rem;
+}
+
+/* --- Écran de connexion --- */
+
+.connexion {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.connexion-visuel {
+  position: relative;
+  height: 36vh;
+  min-height: 13rem;
+  max-height: 22rem;
+  overflow: hidden;
+}
+
+.connexion-visuel img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+}
+
+/* La toile se fond dans la nuit : vers le bas sur mobile, vers la droite sur grand écran. */
+.connexion-visuel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(17, 22, 46, 0) 45%, var(--fond) 100%);
+}
+
+.connexion-principal {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0 var(--marge) 3rem;
+}
+
+.connexion-carte {
+  position: relative;
+  width: 100%;
+  max-width: 26rem;
+  margin-top: -4.5rem;
+  padding: 2rem 1.5rem 1.75rem;
+  background: var(--surface);
+  border: 1px solid var(--filet);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(4, 6, 18, 0.5);
+}
+
+.connexion-carte .icone-marque {
+  margin-bottom: 1.25rem;
+}
+
+.connexion-titre {
+  font-size: 2.25rem;
+  line-height: 1.1;
+  margin: 0 0 1rem;
+}
+
+.connexion-sous-titre {
+  display: block;
+  margin-top: 0.6rem;
+  font-family: var(--police-texte);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--or);
+}
+
+.connexion-sous-titre::after {
+  content: '';
+  display: block;
+  width: 2.5rem;
+  height: 1px;
+  margin-top: 1rem;
+  background: var(--or);
+  opacity: 0.6;
+}
+
+.connexion-intro {
+  color: var(--texte-secondaire);
+  margin: 0 0 1.25rem;
+}
+
+.connexion-carte .bouton-secondaire {
+  width: 100%;
+}
+
+.connexion-carte .message {
+  margin: 1.25rem 0 0;
+}
+
+.connexion-carte .note {
+  margin: 1.5rem 0 0;
+}
+
+@media (min-width: 60rem) {
+  .connexion {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1.15fr) minmax(30rem, 1fr);
+  }
+
+  .connexion-visuel {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    max-height: none;
+  }
+
+  /* Assez bas pour garder la pointe de la plume et sa lueur sur le papier. */
+  .connexion-visuel img {
+    object-position: 50% 65%;
+  }
+
+  .connexion-visuel::after {
+    background: linear-gradient(to right, rgba(17, 22, 46, 0) 55%, var(--fond) 100%);
+  }
+
+  .connexion-principal {
+    align-items: center;
+    padding: 3rem;
+    background: radial-gradient(ellipse 55% 45% at 50% 50%, rgba(232, 176, 74, 0.06), transparent 100%);
+  }
+
+  .connexion-carte {
+    margin-top: 0;
+    padding: 2.5rem 2.25rem 2rem;
+  }
+}
+
+/* --- Formulaires et boutons --- */
 
 .formulaire {
   display: flex;
@@ -107,9 +355,15 @@ textarea {
   color: var(--texte);
   background: var(--fond);
   border: 1px solid var(--contour);
-  border-radius: 8px;
-  padding: 0.6rem 0.75rem;
+  border-radius: 12px;
+  padding: 0.7rem 0.85rem;
+  min-height: 48px;
   width: 100%;
+}
+
+input:hover,
+textarea:hover {
+  border-color: var(--texte-secondaire);
 }
 
 button {
@@ -122,12 +376,13 @@ button:disabled {
 }
 
 .bouton-principal {
+  min-height: 48px;
   background: var(--or);
-  color: var(--fond);
+  color: var(--sur-or);
   font-weight: 700;
   border: none;
-  border-radius: 8px;
-  padding: 0.65rem 1.25rem;
+  border-radius: 14px;
+  padding: 0.7rem 1.25rem;
 }
 
 .bouton-principal:hover:not(:disabled) {
@@ -140,11 +395,18 @@ button:disabled {
 }
 
 .bouton-secondaire {
+  min-height: 48px;
   background: transparent;
   color: var(--texte);
+  font-weight: 700;
   border: 1px solid var(--contour);
-  border-radius: 8px;
-  padding: 0.6rem 1.2rem;
+  border-radius: 14px;
+  padding: 0.65rem 1.2rem;
+}
+
+.bouton-secondaire:hover:not(:disabled) {
+  background: var(--surface-haute);
+  border-color: var(--texte-secondaire);
 }
 
 .bouton-secondaire:disabled {
@@ -153,16 +415,29 @@ button:disabled {
 }
 
 .bouton-lien {
+  min-height: 44px;
   background: none;
   border: none;
   color: var(--or);
   text-decoration: underline;
+  text-underline-offset: 0.2em;
   padding: 0.5rem 0;
 }
 
 .separateur-texte {
-  text-align: center;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
   color: var(--texte-secondaire);
+}
+
+.separateur-texte::before,
+.separateur-texte::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--filet);
 }
 
 .note {
@@ -172,18 +447,20 @@ button:disabled {
 
 .message {
   padding: 0.75rem 1rem;
-  border-radius: 8px;
+  border-radius: 12px;
   border: 1px solid;
 }
 
 .message-erreur {
   color: var(--erreur);
   border-color: var(--erreur);
+  background: rgba(255, 138, 128, 0.06);
 }
 
 .message-info {
   color: var(--succes);
   border-color: var(--succes);
+  background: rgba(127, 212, 166, 0.06);
 }
 
 .attente {
@@ -204,23 +481,32 @@ button:disabled {
   color: var(--texte);
 }
 
+/* --- File des signalements --- */
+
 .filtres {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-bottom: 1.5rem;
 }
 
 .filtre {
+  min-height: 44px;
   background: var(--surface);
   color: var(--texte);
   border: 1px solid var(--filet);
   border-radius: 999px;
-  padding: 0.4rem 1rem;
+  padding: 0.4rem 1.1rem;
 }
 
-.filtre-actif {
+.filtre:hover {
+  border-color: var(--contour);
+}
+
+.filtre-actif,
+.filtre-actif:hover {
   background: var(--or);
-  color: var(--fond);
+  color: var(--sur-or);
   border-color: var(--or);
   font-weight: 700;
 }
@@ -229,7 +515,7 @@ button:disabled {
   width: 100%;
   border-collapse: collapse;
   background: var(--surface);
-  border-radius: 8px;
+  border-radius: 12px;
   overflow: hidden;
 }
 
@@ -242,9 +528,13 @@ button:disabled {
 .tableau th,
 .tableau td {
   text-align: left;
-  padding: 0.6rem 0.8rem;
+  padding: 0.7rem 0.85rem;
   border-bottom: 1px solid var(--filet);
   vertical-align: top;
+}
+
+.tableau tbody tr:last-child > * {
+  border-bottom: none;
 }
 
 .tableau thead th {
@@ -268,10 +558,12 @@ button:disabled {
   color: var(--texte-secondaire);
 }
 
+/* --- Fiche d'un signalement --- */
+
 .encadre {
   background: var(--surface);
   border: 1px solid var(--filet);
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 1rem 1.5rem 1.5rem;
 }
 
@@ -284,6 +576,16 @@ button:disabled {
   grid-template-columns: 14rem 1fr;
   gap: 0.35rem 1rem;
   margin: 0;
+}
+
+@media (max-width: 40rem) {
+  .proprietes {
+    grid-template-columns: 1fr;
+  }
+
+  .proprietes dd {
+    margin-bottom: 0.5rem;
+  }
 }
 
 .proprietes dt {
@@ -305,6 +607,7 @@ button:disabled {
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
   margin-top: 0.5rem;
 }
@@ -319,14 +622,17 @@ button:disabled {
 }
 
 .accroche {
+  font-family: var(--police-titre);
   font-style: italic;
-  font-size: 1.05rem;
+  font-size: 1.15rem;
 }
 
+/* Texte d'une nouvelle : Literata, comme dans le lecteur de l'app. */
 .texte-nouvelle {
   max-width: 42rem;
-  font-size: 1.05rem;
-  line-height: 1.7;
+  font-family: var(--police-titre);
+  font-size: 1.1875rem;
+  line-height: 1.6;
 }
 
 .texte-nouvelle p {
