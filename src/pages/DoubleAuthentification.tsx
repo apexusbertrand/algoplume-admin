@@ -98,8 +98,8 @@ export function DoubleAuthentification({ compte }: { compte: string }) {
       {etape.type === 'enroler' ? (
         <>
           <p>
-            L’administration exige un second facteur. Dans Microsoft Authenticator, touchez « + », choisissez « Autre
-            compte (Google, Facebook, etc.) », puis scannez ce code.
+            L’administration exige un second facteur. Dans Microsoft Authenticator, touchez «&nbsp;+&nbsp;», choisissez «&nbsp;Autre
+            compte (Google, Facebook, etc.)&nbsp;», puis scannez ce code.
           </p>
           <img className="qr" src={etape.qr} width={200} height={200} alt="Code QR à scanner avec Microsoft Authenticator" />
           <p className="note">
