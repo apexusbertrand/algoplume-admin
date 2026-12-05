@@ -1,0 +1,337 @@
+/* Lot B : liste des nouvelles (recherche, filtres, tableau) et fiche d'une nouvelle. */
+
+.entete nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+
+.panneau-filtres {
+  background: var(--surface);
+  border: 1px solid var(--filet);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.barre-recherche label {
+  display: block;
+  margin: 0 0 0.4rem;
+}
+
+.ligne-recherche {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.ligne-recherche input {
+  flex: 1;
+}
+
+.details-filtres {
+  margin-top: 1rem;
+}
+
+.details-filtres summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  color: var(--or);
+}
+
+.details-filtres summary:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 2px;
+}
+
+.grille-filtres {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.groupe-filtres {
+  border: 1px solid var(--filet);
+  border-radius: 10px;
+  padding: 0.5rem 0.9rem 0.9rem;
+  margin: 0;
+  min-width: 0;
+}
+
+.groupe-filtres legend {
+  font-weight: 700;
+  color: var(--texte);
+  padding: 0 0.3rem;
+}
+
+.sous-groupe {
+  border: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+}
+
+.sous-groupe legend {
+  color: var(--texte-secondaire);
+  font-size: 0.95rem;
+  padding: 0;
+}
+
+.cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1rem;
+}
+
+label.case {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  margin: 0;
+  color: var(--texte);
+}
+
+.case input {
+  width: 1.1rem;
+  height: 1.1rem;
+  min-height: 0;
+  accent-color: var(--or);
+}
+
+.panneau-filtres select {
+  font: inherit;
+  color: var(--texte);
+  background: var(--fond);
+  border: 1px solid var(--contour);
+  border-radius: 10px;
+  padding: 0.45rem 0.6rem;
+  min-height: 40px;
+  max-width: 100%;
+}
+
+.panneau-filtres select:focus-visible,
+.details-filtres input:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 2px;
+}
+
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.champ label {
+  margin: 0;
+}
+
+.champ input {
+  min-height: 40px;
+  padding: 0.45rem 0.6rem;
+}
+
+.deux-champs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.raccourcis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.raccourcis .filtre {
+  min-height: 36px;
+  padding: 0.2rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+.ligne-intensite,
+.ligne-origine {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.4rem;
+  align-items: center;
+  margin-top: 0.4rem;
+}
+
+.ligne-origine {
+  grid-template-columns: 8rem minmax(0, 1fr);
+}
+
+.ligne-intensite select,
+.ligne-origine select {
+  width: 100%;
+}
+
+.ligne-origine label {
+  margin: 0;
+}
+
+.secondaire {
+  color: var(--texte-secondaire);
+}
+
+.bouton-tri {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  padding: 0;
+  min-height: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.bouton-tri:hover {
+  color: var(--texte);
+}
+
+/* La liste a onze colonnes : la page s'élargit et le tableau défile dans sa zone si l'écran est étroit. */
+.contenu:has(.tableau-nouvelles) {
+  max-width: 96rem;
+}
+
+.defilement-tableau {
+  overflow-x: auto;
+  border-radius: 12px;
+}
+
+.tableau-nouvelles {
+  font-size: 0.95rem;
+}
+
+.tableau-nouvelles .insecable,
+.bouton-tri {
+  white-space: nowrap;
+}
+
+.cellule-titre {
+  min-width: 16rem;
+}
+
+.tableau-nouvelles caption .bouton-lien {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+}
+
+.ligne-supprimee td {
+  color: var(--texte-secondaire);
+}
+
+.pastille {
+  display: inline-block;
+  margin: 0.2rem 0 0 0.5rem;
+  padding: 0.05rem 0.55rem;
+  border: 1px solid var(--contour);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--texte-secondaire);
+  white-space: nowrap;
+}
+
+.pastilles .pastille:first-child {
+  margin-left: 0;
+}
+
+.extrait {
+  margin: 0.35rem 0 0;
+  font-size: 0.88rem;
+  color: var(--texte-secondaire);
+}
+
+.extrait mark {
+  background: rgba(232, 176, 74, 0.25);
+  color: var(--texte);
+  border-radius: 3px;
+  padding: 0 0.1rem;
+}
+
+.navigation-fiche {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.navigation-fiche a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.voisines {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.identifiant {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9rem;
+}
+
+.deux-colonnes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+.colonne-parametres {
+  background: var(--surface);
+  border: 1px solid var(--filet);
+  border-radius: 12px;
+  padding: 0.75rem 1.25rem 1rem;
+}
+
+.colonne-parametres h3 {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 1rem;
+  color: var(--or);
+}
+
+.proprietes-etroites {
+  grid-template-columns: 1fr;
+}
+
+.proprietes-etroites .paire {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 1rem;
+}
+
+.tableau-appels {
+  margin-top: 1rem;
+  font-size: 0.92rem;
+}
+
+.liste-proches li {
+  margin-bottom: 0.4rem;
+}
+
+@media (max-width: 40rem) {
+  .ligne-recherche {
+    flex-direction: column;
+  }
+
+  .deux-colonnes {
+    grid-template-columns: 1fr;
+  }
+
+  .ligne-intensite {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ligne-intensite > span {
+    grid-column: 1 / -1;
+  }
+}

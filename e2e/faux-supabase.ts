@@ -111,6 +111,176 @@ function signalementOuvert() {
   };
 }
 
+
+// --- Nouvelles (lot B) : 120 nouvelles générées, de la plus récente à la plus ancienne. ---
+
+export const NOMBRE_NOUVELLES = 120;
+const AUTRE_LECTEUR = 'b0b0b0b0-1111-4222-8333-444455556666';
+const GENRES = ['polar', 'romance', 'science_fiction', 'fantastique', 'humour'];
+export const TITRE_PIEGE = '<img src=x onerror=alert(1)> Le phare';
+
+export function idNouvelle(i: number): string {
+  return `33333333-3333-4333-8333-${String(i).padStart(12, '0')}`;
+}
+
+type LigneFausse = {
+  id: string;
+  created_at: string;
+  title: string;
+  genre: string;
+  duration_min: number;
+  word_count: number;
+  target_words: number;
+  stars: number | null;
+  lecture: 'entiere' | 'abandonnee' | null;
+  signalement: 'open' | 'upheld' | 'rejected' | null;
+  model: string;
+  prompt_version: string;
+  user_id: string;
+  hidden: boolean;
+  deleted: boolean;
+  body: string;
+};
+
+function titre(i: number): string {
+  if (i === 0) return 'Le gardien des brumes';
+  if (i === 1) return TITRE_PIEGE;
+  if (i === 2) return 'La lettre effacée';
+  return `Nouvelle numéro ${i}`;
+}
+
+function nouvelles(): LigneFausse[] {
+  return Array.from({ length: NOMBRE_NOUVELLES }, (_, i) => {
+    const duree = 3 + (i % 10);
+    return {
+      id: idNouvelle(i),
+      created_at: new Date(Date.UTC(2026, 11, 4, 12) - i * 3_600_000).toISOString(),
+      title: titre(i),
+      genre: GENRES[i % GENRES.length] ?? 'polar',
+      duration_min: duree,
+      word_count: duree * 220 + (i % 7) * 10 - 30,
+      target_words: duree * 220,
+      stars: i % 5 === 0 ? null : i % 5,
+      lecture: i % 4 === 0 ? 'entiere' : i % 4 === 1 ? 'abandonnee' : null,
+      signalement: i === 3 ? 'open' : null,
+      model: i % 2 === 0 ? 'claude-sonnet-5-5' : 'mistral-large-3',
+      prompt_version: i < 60 ? 'v2' : 'v1',
+      user_id: i % 3 === 0 ? LECTEUR_ID : AUTRE_LECTEUR,
+      hidden: false,
+      deleted: i === 2,
+      body:
+        i === 0
+          ? 'Le gardien monta au sommet du phare.\n\n***\n\nIl attendit *l’aube*, seul face aux brumes.'
+          : `Texte de la nouvelle ${i}. Une histoire sans phare.`,
+    };
+  });
+}
+
+const sansAccents = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+function extrait(n: LigneFausse, q: string): string | null {
+  const source = `${n.title} ${n.body}`;
+  const index = sansAccents(source).indexOf(sansAccents(q));
+  if (index < 0) return null;
+  const debut = Math.max(0, index - 20);
+  return `${source.slice(debut, index)}⟦${source.slice(index, index + q.length)}⟧${source.slice(index + q.length, index + q.length + 25)}`;
+}
+
+/** Sous-ensemble des filtres de GET /admin/shorts, assez pour que la liste réagisse. */
+function listerNouvelles(toutes: LigneFausse[], p: URLSearchParams) {
+  let items = toutes;
+  const q = p.get('q');
+  if (q) items = items.filter((n) => extrait(n, q) !== null);
+  const genre = p.get('genre');
+  if (genre) items = items.filter((n) => genre.split(',').includes(n.genre));
+  const lecture = p.get('lecture');
+  if (lecture) items = items.filter((n) => lecture.split(',').includes(n.lecture ?? 'autre'));
+  const utilisateur = p.get('utilisateur');
+  if (utilisateur) items = items.filter((n) => n.user_id.replace(/-/g, '').slice(0, 8) === utilisateur.replace(/^U-/, '').toLowerCase());
+  const supprimee = p.get('supprimee');
+  if (supprimee) items = items.filter((n) => n.deleted === (supprimee === 'oui'));
+  const tri = p.get('tri') ?? (q ? 'pertinence' : 'date');
+  const sens = p.get('sens') ?? (tri === 'titre' ? 'asc' : 'desc');
+  if (tri === 'titre') {
+    items = [...items].sort((a, b) => a.title.localeCompare(b.title, 'fr') * (sens === 'asc' ? 1 : -1));
+  } else if (sens === 'asc') {
+    items = [...items].reverse();
+  }
+  const limite = Number(p.get('limit') ?? 50);
+  const decalage = Number(p.get('offset') ?? 0);
+  return {
+    total: items.length,
+    items: items.slice(decalage, decalage + limite).map((n) => {
+      const ligne: Partial<LigneFausse> & { extrait?: string | null } = { ...n };
+      delete ligne.body;
+      if (q) ligne.extrait = extrait(n, q);
+      return ligne;
+    }),
+  };
+}
+
+function ficheNouvelle(n: LigneFausse) {
+  const { body, deleted, ...ligne } = n;
+  return {
+    ...ligne,
+    hook: 'Une lumière s’éteint au large.',
+    body,
+    criteria: {
+      duration_min: n.duration_min,
+      genre: n.genre,
+      intensites: { enigme: 3, suspense: 2, tendresse: 0, humour: 1, action: 1, merveilleux: 0 },
+      ton: 'sombre',
+      descriptions: 'epurees',
+      rythme: 'haletant',
+      narration: 'troisieme',
+      epoque: 'contemporaine',
+      cadre: 'mer',
+      fin: 'chute',
+      langue: 'courant',
+    },
+    drawn: ['genre', 'ton', 'cadre', 'intensites.suspense'],
+    deleted_at: deleted ? '2026-12-04T11:00:00+00:00' : null,
+    read_at: null,
+    bibliotheque: true,
+    generation: {
+      id: '44444444-4444-4444-8444-444444444444',
+      status: 'succeeded',
+      criteria_requested: { duration_min: n.duration_min, intensites: { enigme: 3 } },
+      target_words: n.target_words,
+      ecart_pct: Math.round(((n.word_count - n.target_words) * 1000) / n.target_words) / 10,
+      tokens_in: 5200,
+      tokens_out: 4100,
+      cost_usd: 0.0771,
+      created_at: n.created_at,
+      started_at: n.created_at,
+      finished_at: n.created_at,
+      duree_s: 74.2,
+      adjustments: 1,
+      corrections: 0,
+      regenerations: 0,
+      review: { verdict: 'ok', securite: { probleme: false, passages: [] }, coherence: [], defauts: [], langue: [] },
+      appels: [
+        { purpose: 'plan', provider: 'anthropic', model: n.model, status: 'succeeded', tokens_in: 1200, tokens_out: 600, cost_usd: 0.0126, duree_s: 9.1 },
+        { purpose: 'scene:1', provider: 'anthropic', model: n.model, status: 'succeeded', tokens_in: 4000, tokens_out: 3500, cost_usd: 0.0645, duree_s: 61.5 },
+      ],
+    },
+    rating: n.stars === null && n.lecture === null ? null : {
+      stars: n.stars,
+      tags: ['fin:+'],
+      duration_feel: 'juste',
+      comment: 'Très <i>beau</i>.',
+      abandoned_at: null,
+      abandon_reason: null,
+      progress: 1,
+      active_seconds: 600,
+      created_at: n.created_at,
+      updated_at: n.created_at,
+    },
+    reading: n.lecture === 'entiere' ? { completed_at: n.created_at, active_seconds: 615, words_per_minute: 231.4 } : null,
+    reports: [],
+  };
+}
+
 function lireAal(entete: string | undefined): string | null {
   const charge = entete?.replace(/^Bearer /, '').split('.')[1];
   if (!charge) return null;
@@ -122,6 +292,7 @@ export async function installerFauxSupabase(page: Page, scenario: Scenario): Pro
   const journal: Journal = { appelsApi: [], enrolements: 0, suppressionsFacteur: [] };
   const facteurs: Facteur[] = scenario.facteurs.map((f) => ({ ...f }));
   const signalement = signalementOuvert();
+  const toutes = nouvelles();
 
   await page.route(`${URL_SUPABASE}/**`, async (route: Route) => {
     const requete = route.request();
@@ -208,6 +379,33 @@ export async function installerFauxSupabase(page: Page, scenario: Scenario): Pro
         return repondre(403, { error: 'double_authentification_requise' });
       }
       if (sousChemin === '/admin') return repondre(200, { admin: true });
+      if (sousChemin.startsWith('/admin/shorts')) {
+        // Comme l'API : la consultation des nouvelles exige toujours une session aal2.
+        if (lireAal(autorisation) !== 'aal2') return repondre(403, { error: 'double_authentification_requise' });
+        if (sousChemin === '/admin/shorts') return repondre(200, listerNouvelles(toutes, url.searchParams));
+        if (sousChemin === '/admin/shorts/options') {
+          return repondre(200, { modeles: ['claude-sonnet-5-5', 'mistral-large-3'], versions: ['v2', 'v1'] });
+        }
+        const fiche = /^\/admin\/shorts\/([^/]+)(\/similar)?$/.exec(sousChemin);
+        const n = toutes.find((x) => x.id === fiche?.[1]);
+        if (!n) return repondre(404, { error: 'nouvelle_introuvable' });
+        if (fiche?.[2]) {
+          const proches = toutes.filter((x) => x.id !== n.id).slice(0, 2);
+          return repondre(200, {
+            items: proches.map((x, i) => ({
+              id: x.id,
+              title: x.title,
+              genre: x.genre,
+              duration_min: x.duration_min,
+              created_at: x.created_at,
+              deleted: x.deleted,
+              similarite: 0.42 - i * 0.1,
+            })),
+          });
+        }
+        return repondre(200, ficheNouvelle(n));
+      }
+
       if (sousChemin === '/admin/reports') {
         const statut = url.searchParams.get('status') ?? 'open';
         const items = statut === 'all' || statut === signalement.status ? [signalement] : [];
