@@ -15,6 +15,7 @@ export function Cadre({ children }: { children: ReactNode }) {
         </Link>
         <nav aria-label="Navigation principale">
           <Link to="/">Signalements</Link>
+          <Link to="/nouvelles">Nouvelles</Link>
         </nav>
         <button type="button" className="bouton-lien" onClick={() => void seDeconnecter()}>
           Se déconnecter

@@ -81,7 +81,7 @@ export type ClientAdmin = {
   decider(id: string, decision: Decision, note: string | null): Promise<ResultatDecision>;
 };
 
-type Options = {
+export type OptionsClient = {
   supabaseUrl: string;
   cle: string;
   /** Jeton d'accès de la session courante, ou null si personne n'est connecté. */
@@ -89,13 +89,20 @@ type Options = {
   fetch?: typeof fetch;
 };
 
+export type Appel = (chemin: string, init?: { method: 'GET' | 'POST'; body?: unknown }) => Promise<unknown>;
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function creerClientAdmin(options: Options): ClientAdmin {
+export function estUuid(id: string): boolean {
+  return UUID.test(id);
+}
+
+/** Appel authentifié à /admin : clé publique et jeton de session, erreurs de l'API en ErreurApi. */
+export function creerAppel(options: OptionsClient): Appel {
   const base = `${options.supabaseUrl}/functions/v1/api/admin`;
   const lancer = options.fetch ?? ((entree, init) => fetch(entree, init));
 
-  async function appeler(chemin: string, init: { method: 'GET' | 'POST'; body?: unknown } = { method: 'GET' }): Promise<unknown> {
+  return async (chemin, init = { method: 'GET' }) => {
     const jeton = await options.jeton();
     if (!jeton) throw new ErreurApi(401, 'non_connecte');
     const entetes: Record<string, string> = {
@@ -119,7 +126,11 @@ export function creerClientAdmin(options: Options): ClientAdmin {
       throw new ErreurApi(reponse.status, code);
     }
     return corps;
-  }
+  };
+}
+
+export function creerClientAdmin(options: OptionsClient): ClientAdmin {
+  const appeler = creerAppel(options);
 
   function verifierId(id: string): string {
     if (!UUID.test(id)) throw new ErreurApi(404, 'signalement_introuvable');
@@ -156,11 +167,11 @@ export function creerClientAdmin(options: Options): ClientAdmin {
   };
 }
 
-function estObjet(v: unknown): v is Record<string, unknown> {
+export function estObjet(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 
-function estChaine(v: unknown): v is string {
+export function estChaine(v: unknown): v is string {
   return typeof v === 'string';
 }
 

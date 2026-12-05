@@ -3,10 +3,11 @@ import { Link, useLocation, useParams } from 'react-router';
 import { ErreurApi, type Decision, type SignalementDetail } from '../api/admin';
 import { clientAdmin } from '../api/client';
 import { Attente, Erreur, Information } from '../components/Message';
+import { RelectureAuto } from '../components/RelectureAuto';
 import { TexteNouvelle } from '../components/TexteNouvelle';
 import { dateHeure } from '../lib/dates';
 import { messageErreur } from '../lib/erreurs';
-import { ABANDONS, libelleGenre, libelleTag, MOTIFS, parametres, STATUTS, VERDICTS } from '../lib/libelles';
+import { ABANDONS, libelleGenre, libelleTag, MOTIFS, parametres, STATUTS } from '../lib/libelles';
 import { pseudonyme } from '../lib/pseudonyme';
 
 const NOTE_MAX = 500;
@@ -108,6 +109,9 @@ function Fiche({
 
       <section aria-labelledby="titre-nouvelle">
         <h2 id="titre-nouvelle">Nouvelle</h2>
+        <p>
+          <Link to={`/nouvelles/${nouvelle.id}`}>Ouvrir la fiche complète de la nouvelle</Link>
+        </p>
         <dl className="proprietes">
           <dt>Générée le</dt>
           <dd>{dateHeure(nouvelle.created_at)}</dd>
@@ -148,7 +152,7 @@ function Fiche({
         </table>
       </section>
 
-      <Relecture detail={detail} />
+      <RelectureAuto relecture={detail.review} />
       <Avis detail={detail} />
       <Historique detail={detail} />
 
@@ -233,45 +237,6 @@ function Decider({
       )}
       {erreur && <Erreur>{erreur}</Erreur>}
     </div>
-  );
-}
-
-function Relecture({ detail }: { detail: SignalementDetail }) {
-  const relecture = detail.review;
-  if (!relecture) return null;
-  const passagesSecurite = relecture.securite?.passages ?? [];
-  const remarques = [
-    ...(relecture.coherence ?? []).map((c) => ({ type: 'Cohérence', probleme: c.probleme, passage: c.passage })),
-    ...(relecture.defauts ?? []).map((d) => ({ type: 'Défaut', probleme: d.defaut, passage: d.passage })),
-    ...(relecture.langue ?? []).map((l) => ({ type: 'Langue', probleme: l.probleme, passage: l.passage })),
-  ];
-  return (
-    <section aria-labelledby="titre-relecture">
-      <h2 id="titre-relecture">Relecture automatique à la génération</h2>
-      <dl className="proprietes">
-        <dt>Verdict</dt>
-        <dd>{VERDICTS[relecture.verdict ?? ''] ?? relecture.verdict ?? 'Inconnu'}</dd>
-        <dt>Problème de sécurité</dt>
-        <dd>{relecture.securite?.probleme ? 'Oui' : 'Non'}</dd>
-      </dl>
-      {passagesSecurite.length > 0 && (
-        <ul className="liste-passages">
-          {passagesSecurite.map((p, i) => (
-            <li key={i}>« {p} »</li>
-          ))}
-        </ul>
-      )}
-      {remarques.length > 0 && (
-        <ul className="liste-passages">
-          {remarques.map((r, i) => (
-            <li key={i}>
-              {r.type} : {r.probleme}
-              {r.passage ? ` (« ${r.passage} »)` : ''}
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
   );
 }
 

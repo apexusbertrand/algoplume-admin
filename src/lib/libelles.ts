@@ -49,10 +49,10 @@ export function libelleTag(tag: string): string {
   return nom;
 }
 
-const NIVEAUX_FEMININ = ['Absente', 'Légère', 'Moyenne', 'Forte', 'Très forte'];
+export const NIVEAUX_FEMININ = ['Absente', 'Légère', 'Moyenne', 'Forte', 'Très forte'];
 const NIVEAUX_MASCULIN = ['Absent', 'Léger', 'Moyen', 'Fort', 'Très fort'];
 
-const DIMENSIONS: { cle: string; libelle: string; niveaux: string[] }[] = [
+export const DIMENSIONS: { cle: string; libelle: string; niveaux: string[] }[] = [
   { cle: 'enigme', libelle: 'Énigme', niveaux: NIVEAUX_FEMININ },
   { cle: 'suspense', libelle: 'Suspense', niveaux: NIVEAUX_MASCULIN },
   { cle: 'tendresse', libelle: 'Tendresse', niveaux: NIVEAUX_FEMININ },
@@ -61,7 +61,7 @@ const DIMENSIONS: { cle: string; libelle: string; niveaux: string[] }[] = [
   { cle: 'merveilleux', libelle: 'Merveilleux', niveaux: NIVEAUX_MASCULIN },
 ];
 
-const LISTES: { cle: string; libelle: string; valeurs: Record<string, string> }[] = [
+export const LISTES: { cle: string; libelle: string; valeurs: Record<string, string> }[] = [
   {
     cle: 'genre',
     libelle: 'Genre',
@@ -149,3 +149,37 @@ function ajouterListe(
     origine: tires.has(liste.cle) ? 'hasard' : 'choisi',
   });
 }
+
+export const LECTURES: Record<string, string> = {
+  entiere: 'Lue en entier',
+  abandonnee: 'Abandonnée',
+  autre: 'Ni lue en entier ni abandonnée',
+};
+
+export const DUREES_RESSENTIES: Record<string, string> = {
+  trop_courte: 'Trop courte',
+  juste: 'Juste',
+  trop_longue: 'Trop longue',
+};
+
+export const ETAPES: Record<string, string> = {
+  plan: 'Plan',
+  ecriture: 'Écriture',
+  relecture: 'Relecture',
+  correction: 'Correction',
+};
+
+/** `scene:2` devient « Scène 2 », `ajustement:1` « Ajustement 1 ». */
+export function libelleEtape(code: string): string {
+  const [etape, numero] = code.split(':');
+  if (etape === 'scene') return `Scène ${numero ?? ''}`.trim();
+  if (etape === 'ajustement') return `Ajustement ${numero ?? ''}`.trim();
+  return ETAPES[etape ?? ''] ?? code;
+}
+
+/** Paramètres que l'API peut tirer au hasard, dans l'ordre de l'écran de création. */
+export const TIRABLES: { cle: string; libelle: string }[] = [
+  { cle: 'genre', libelle: 'Genre' },
+  ...DIMENSIONS.map((d) => ({ cle: `intensites.${d.cle}`, libelle: d.libelle })),
+  ...LISTES.slice(1).map((l) => ({ cle: l.cle, libelle: l.libelle })),
+];
