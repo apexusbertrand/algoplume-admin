@@ -1,13 +1,17 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { seDeconnecter } from '../auth/session';
+import { IconeMarque } from './Marque';
 
 export function Cadre({ children }: { children: ReactNode }) {
   return (
     <>
       <header className="entete">
         <Link to="/" className="marque">
-          Algoplume · Administration
+          <IconeMarque taille={36} />
+          <span className="marque-nom">Algoplume</span>
+          <span className="visuellement-cache"> · </span>
+          <span className="marque-sous-titre">Administration</span>
         </Link>
         <nav aria-label="Navigation principale">
           <Link to="/">Signalements</Link>

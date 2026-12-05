@@ -1,5 +1,12 @@
 import '@fontsource/atkinson-hyperlegible-next/400.css';
 import '@fontsource/atkinson-hyperlegible-next/700.css';
+// Literata pour les titres et le texte des nouvelles : alphabets latins seulement (le français y tient).
+import '@fontsource/literata/latin-400.css';
+import '@fontsource/literata/latin-ext-400.css';
+import '@fontsource/literata/latin-400-italic.css';
+import '@fontsource/literata/latin-ext-400-italic.css';
+import '@fontsource/literata/latin-600-italic.css';
+import '@fontsource/literata/latin-ext-600-italic.css';
 import './styles.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
