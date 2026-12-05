@@ -1,0 +1,339 @@
+/* Palette d'Algoplume : bleu nuit et or, thème sombre. */
+:root {
+  --fond: #11162e;
+  --surface: #1b2347;
+  --surface-haute: #232d58;
+  --filet: #3a4578;
+  --contour: #6f78a6;
+  --texte: #f2eadb;
+  --texte-secondaire: #b7bbd4;
+  --or: #e8b04a;
+  --or-appuye: #cf9a38;
+  --desactive: #2a3258;
+  --erreur: #ff8a80;
+  --succes: #7fd4a6;
+  color-scheme: dark;
+  font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  background: var(--fond);
+  color: var(--texte);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+a {
+  color: var(--or);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 2px;
+}
+
+h1 {
+  font-size: 1.6rem;
+  margin: 0 0 1rem;
+}
+
+h2 {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.75rem;
+  color: var(--texte);
+}
+
+.entete {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 0.75rem 2rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--filet);
+}
+
+.entete nav {
+  flex: 1;
+}
+
+.marque {
+  font-weight: 700;
+  color: var(--texte);
+  text-decoration: none;
+}
+
+.contenu {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.page-etroite {
+  max-width: 26rem;
+  margin: 4rem auto;
+  padding: 2rem;
+  background: var(--surface);
+  border: 1px solid var(--filet);
+  border-radius: 12px;
+}
+
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.formulaire button {
+  margin-top: 1rem;
+}
+
+label {
+  color: var(--texte-secondaire);
+  margin-top: 0.5rem;
+}
+
+input,
+textarea {
+  font: inherit;
+  color: var(--texte);
+  background: var(--fond);
+  border: 1px solid var(--contour);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+  width: 100%;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+.bouton-principal {
+  background: var(--or);
+  color: var(--fond);
+  font-weight: 700;
+  border: none;
+  border-radius: 8px;
+  padding: 0.65rem 1.25rem;
+}
+
+.bouton-principal:hover:not(:disabled) {
+  background: var(--or-appuye);
+}
+
+.bouton-principal:disabled {
+  background: var(--desactive);
+  color: var(--texte-secondaire);
+}
+
+.bouton-secondaire {
+  background: transparent;
+  color: var(--texte);
+  border: 1px solid var(--contour);
+  border-radius: 8px;
+  padding: 0.6rem 1.2rem;
+}
+
+.bouton-secondaire:disabled {
+  color: var(--texte-secondaire);
+  border-color: var(--filet);
+}
+
+.bouton-lien {
+  background: none;
+  border: none;
+  color: var(--or);
+  text-decoration: underline;
+  padding: 0.5rem 0;
+}
+
+.separateur-texte {
+  text-align: center;
+  color: var(--texte-secondaire);
+}
+
+.note {
+  color: var(--texte-secondaire);
+  font-size: 0.9rem;
+}
+
+.message {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  border: 1px solid;
+}
+
+.message-erreur {
+  color: var(--erreur);
+  border-color: var(--erreur);
+}
+
+.message-info {
+  color: var(--succes);
+  border-color: var(--succes);
+}
+
+.attente {
+  padding: 2rem;
+  color: var(--texte-secondaire);
+}
+
+.qr {
+  display: block;
+  margin: 1rem auto;
+  background: #fff;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.secret {
+  word-break: break-all;
+  color: var(--texte);
+}
+
+.filtres {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.filtre {
+  background: var(--surface);
+  color: var(--texte);
+  border: 1px solid var(--filet);
+  border-radius: 999px;
+  padding: 0.4rem 1rem;
+}
+
+.filtre-actif {
+  background: var(--or);
+  color: var(--fond);
+  border-color: var(--or);
+  font-weight: 700;
+}
+
+.tableau {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.tableau caption {
+  text-align: left;
+  color: var(--texte-secondaire);
+  padding-bottom: 0.5rem;
+}
+
+.tableau th,
+.tableau td {
+  text-align: left;
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--filet);
+  vertical-align: top;
+}
+
+.tableau thead th {
+  background: var(--surface-haute);
+  color: var(--texte-secondaire);
+  font-weight: 700;
+}
+
+.tableau-compact {
+  max-width: 40rem;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.vide {
+  color: var(--texte-secondaire);
+}
+
+.encadre {
+  background: var(--surface);
+  border: 1px solid var(--filet);
+  border-radius: 12px;
+  padding: 1rem 1.5rem 1.5rem;
+}
+
+.encadre h2 {
+  margin-top: 0.5rem;
+}
+
+.proprietes {
+  display: grid;
+  grid-template-columns: 14rem 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0;
+}
+
+.proprietes dt {
+  color: var(--texte-secondaire);
+}
+
+.proprietes dd {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.decision {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-width: 40rem;
+}
+
+.actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.liste-passages li {
+  margin-bottom: 0.4rem;
+}
+
+.mention-ia {
+  color: var(--texte-secondaire);
+  font-style: italic;
+}
+
+.accroche {
+  font-style: italic;
+  font-size: 1.05rem;
+}
+
+.texte-nouvelle {
+  max-width: 42rem;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.texte-nouvelle p {
+  margin: 0 0 0.9rem;
+}
+
+.separateur-scene {
+  text-align: center;
+  color: var(--or);
+}
