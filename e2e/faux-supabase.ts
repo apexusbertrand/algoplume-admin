@@ -141,7 +141,8 @@ type LigneFausse = {
   signalement: 'open' | 'upheld' | 'rejected' | null;
   model: string;
   prompt_version: string;
-  user_id: string;
+  /** Nul : compte du lecteur effacé (nouvelle 5). */
+  user_id: string | null;
   hidden: boolean;
   deleted: boolean;
   body: string;
@@ -170,7 +171,7 @@ function nouvelles(): LigneFausse[] {
       signalement: i === 3 ? 'open' : null,
       model: i % 2 === 0 ? 'claude-sonnet-5-5' : 'mistral-large-3',
       prompt_version: i < 60 ? 'v2' : 'v1',
-      user_id: i % 3 === 0 ? LECTEUR_ID : AUTRE_LECTEUR,
+      user_id: i === 5 ? null : i % 3 === 0 ? LECTEUR_ID : AUTRE_LECTEUR,
       hidden: false,
       deleted: i === 2,
       body:
@@ -201,7 +202,8 @@ function listerNouvelles(toutes: LigneFausse[], p: URLSearchParams) {
   const lecture = p.get('lecture');
   if (lecture) items = items.filter((n) => lecture.split(',').includes(n.lecture ?? 'autre'));
   const utilisateur = p.get('utilisateur');
-  if (utilisateur) items = items.filter((n) => n.user_id.replace(/-/g, '').slice(0, 8) === utilisateur.replace(/^U-/, '').toLowerCase());
+  if (utilisateur)
+    items = items.filter((n) => (n.user_id ?? '').replace(/-/g, '').slice(0, 8) === utilisateur.replace(/^U-/, '').toLowerCase());
   const supprimee = p.get('supprimee');
   if (supprimee) items = items.filter((n) => n.deleted === (supprimee === 'oui'));
   const tri = p.get('tri') ?? (q ? 'pertinence' : 'date');
@@ -216,7 +218,7 @@ function listerNouvelles(toutes: LigneFausse[], p: URLSearchParams) {
   return {
     total: items.length,
     items: items.slice(decalage, decalage + limite).map((n) => {
-      const ligne: Partial<LigneFausse> & { extrait?: string | null } = { ...n };
+      const ligne: Partial<LigneFausse> & { extrait?: string | null } = { ...n, ...parametresFaux(n) };
       delete ligne.body;
       if (q) ligne.extrait = extrait(n, q);
       return ligne;
@@ -224,12 +226,9 @@ function listerNouvelles(toutes: LigneFausse[], p: URLSearchParams) {
   };
 }
 
-function ficheNouvelle(n: LigneFausse) {
-  const { body, deleted, ...ligne } = n;
+/** Paramètres de génération, les mêmes sur la ligne de la liste et sur la fiche. */
+function parametresFaux(n: LigneFausse) {
   return {
-    ...ligne,
-    hook: 'Une lumière s’éteint au large.',
-    body,
     criteria: {
       duration_min: n.duration_min,
       genre: n.genre,
@@ -244,6 +243,16 @@ function ficheNouvelle(n: LigneFausse) {
       langue: 'courant',
     },
     drawn: ['genre', 'ton', 'cadre', 'intensites.suspense'],
+  };
+}
+
+function ficheNouvelle(n: LigneFausse) {
+  const { body, deleted, ...ligne } = n;
+  return {
+    ...ligne,
+    hook: 'Une lumière s’éteint au large.',
+    body,
+    ...parametresFaux(n),
     deleted_at: deleted ? '2026-12-04T11:00:00+00:00' : null,
     read_at: null,
     bibliotheque: true,
@@ -265,22 +274,43 @@ function ficheNouvelle(n: LigneFausse) {
       regenerations: 0,
       review: { verdict: 'ok', securite: { probleme: false, passages: [] }, coherence: [], defauts: [], langue: [] },
       appels: [
-        { purpose: 'plan', provider: 'anthropic', model: n.model, status: 'succeeded', tokens_in: 1200, tokens_out: 600, cost_usd: 0.0126, duree_s: 9.1 },
-        { purpose: 'scene:1', provider: 'anthropic', model: n.model, status: 'succeeded', tokens_in: 4000, tokens_out: 3500, cost_usd: 0.0645, duree_s: 61.5 },
+        {
+          purpose: 'plan',
+          provider: 'anthropic',
+          model: n.model,
+          status: 'succeeded',
+          tokens_in: 1200,
+          tokens_out: 600,
+          cost_usd: 0.0126,
+          duree_s: 9.1,
+        },
+        {
+          purpose: 'scene:1',
+          provider: 'anthropic',
+          model: n.model,
+          status: 'succeeded',
+          tokens_in: 4000,
+          tokens_out: 3500,
+          cost_usd: 0.0645,
+          duree_s: 61.5,
+        },
       ],
     },
-    rating: n.stars === null && n.lecture === null ? null : {
-      stars: n.stars,
-      tags: ['fin:+'],
-      duration_feel: 'juste',
-      comment: 'Très <i>beau</i>.',
-      abandoned_at: null,
-      abandon_reason: null,
-      progress: 1,
-      active_seconds: 600,
-      created_at: n.created_at,
-      updated_at: n.created_at,
-    },
+    rating:
+      n.stars === null && n.lecture === null
+        ? null
+        : {
+            stars: n.stars,
+            tags: ['fin:+'],
+            duration_feel: 'juste',
+            comment: 'Très <i>beau</i>.',
+            abandoned_at: null,
+            abandon_reason: null,
+            progress: 1,
+            active_seconds: 600,
+            created_at: n.created_at,
+            updated_at: n.created_at,
+          },
     reading: n.lecture === 'entiere' ? { completed_at: n.created_at, active_seconds: 615, words_per_minute: 231.4 } : null,
     reports: [],
   };
@@ -358,7 +388,11 @@ export async function installerFauxSupabase(page: Page, scenario: Scenario): Pro
       if (action === 'verify') {
         const corps = requete.postDataJSON() as { code?: string };
         if (corps.code !== CODE_VALIDE) {
-          return repondre(422, { code: 'mfa_verification_failed', error_code: 'mfa_verification_failed', msg: 'Invalid TOTP code entered' });
+          return repondre(422, {
+            code: 'mfa_verification_failed',
+            error_code: 'mfa_verification_failed',
+            msg: 'Invalid TOTP code entered',
+          });
         }
         const f = facteurs.find((x) => x.id === id);
         if (f) f.status = 'verified';

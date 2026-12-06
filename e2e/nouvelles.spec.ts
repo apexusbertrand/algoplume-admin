@@ -37,6 +37,15 @@ test('liste des nouvelles : titres en texte brut, tri, pages et filtres portés 
   await expect(page.locator('img[src="x"]')).toHaveCount(0);
   await expect(page.getByRole('row', { name: /La lettre effacée/ })).toContainText('Supprimée par le lecteur');
 
+  // Chaque ligne porte ses paramètres de génération ; ceux tirés au hasard sont marqués.
+  const gardien = page.getByRole('row', { name: /Le gardien des brumes/ });
+  await expect(gardien.locator('.parametres-ligne li')).toHaveCount(14);
+  await expect(gardien.locator('.parametres-ligne')).toContainText('Énigme : Forte');
+  await expect(gardien.locator('.parametres-ligne li', { hasText: 'Ton' })).toContainText('(au hasard)');
+  await expect(gardien.locator('.parametres-ligne li', { hasText: 'Rythme' })).not.toContainText('(au hasard)');
+  await expect(gardien.getByRole('cell').nth(2)).toContainText('(au hasard)');
+  await expect(page.getByRole('row', { name: /Nouvelle numéro 5\b/ })).toContainText('Compte effacé');
+
   // Tri par titre, puis sens inverse.
   await page.getByRole('button', { name: 'Titre' }).click();
   await expect(page).toHaveURL(/\/nouvelles\?tri=titre&sens=asc$/);
