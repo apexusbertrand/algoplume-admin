@@ -9,8 +9,11 @@ import { messageErreur } from './lib/erreurs';
 import { Connexion } from './pages/Connexion';
 import { DetailSignalement } from './pages/DetailSignalement';
 import { DoubleAuthentification } from './pages/DoubleAuthentification';
+import { FicheNouvelle } from './pages/FicheNouvelle';
 import { FileSignalements } from './pages/FileSignalements';
+import { ListeNouvelles } from './pages/ListeNouvelles';
 import { supabase } from './supabase';
+import './nouvelles.css';
 
 export function App() {
   const etat = useSession();
@@ -87,6 +90,8 @@ function Portail({ compte }: { compte: string }) {
           <Routes>
             <Route path="/" element={<FileSignalements />} />
             <Route path="/signalements/:id" element={<DetailSignalement />} />
+            <Route path="/nouvelles" element={<ListeNouvelles />} />
+            <Route path="/nouvelles/:id" element={<FicheNouvelle />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Cadre>
