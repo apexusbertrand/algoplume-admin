@@ -24,8 +24,8 @@ import {
   type Plage,
   type Tri,
 } from '../lib/filtres';
-import { DIMENSIONS, LECTURES, libelleGenre, LISTES, STATUTS, TIRABLES } from '../lib/libelles';
-import { pseudonyme } from '../lib/pseudonyme';
+import { DIMENSIONS, LECTURES, libelleGenre, LISTES, parametres, STATUTS, TIRABLES } from '../lib/libelles';
+import { COMPTE_EFFACE, pseudonyme } from '../lib/pseudonyme';
 
 /** État transmis à la fiche : la liste d'origine et la position, pour « précédente / suivante ». */
 export type OrigineListe = { liste: string; position: number };
@@ -115,6 +115,7 @@ const COLONNES: { tri: Tri | null; libelle: string }[] = [
   { tri: 'titre', libelle: 'Titre' },
   { tri: 'genre', libelle: 'Genre' },
   { tri: 'duree', libelle: 'Durée' },
+  { tri: null, libelle: 'Paramètres' },
   { tri: 'mots', libelle: 'Mots' },
   { tri: 'note', libelle: 'Note' },
   { tri: null, libelle: 'Lecture' },
@@ -160,6 +161,10 @@ function Tableau({
               )}
             </>
           )}
+          <span className="legende-hasard" aria-hidden="true">
+            {' · '}
+            <span className="marque-hasard">✻</span> tiré au hasard
+          </span>
         </caption>
         <thead>
           <tr>
@@ -208,8 +213,14 @@ function Ligne({ nouvelle: n, origine }: { nouvelle: LigneNouvelle; origine: Ori
         {n.hidden && <span className="pastille">Retirée des téléphones</span>}
         {n.extrait && <Extrait texte={n.extrait} />}
       </td>
-      <td>{libelleGenre(n.genre)}</td>
+      <td>
+        {libelleGenre(n.genre)}
+        {n.drawn?.includes('genre') && <MarqueHasard />}
+      </td>
       <td>{n.duration_min} min</td>
+      <td>
+        <ParametresLigne nouvelle={n} />
+      </td>
       <td className="insecable">
         {n.word_count.toLocaleString('fr-FR')}
         <br />
@@ -220,8 +231,40 @@ function Ligne({ nouvelle: n, origine }: { nouvelle: LigneNouvelle; origine: Ori
       <td>{n.signalement ? STATUTS[n.signalement] : '–'}</td>
       <td className="insecable">{n.model}</td>
       <td className="insecable">{n.prompt_version}</td>
-      <td className="insecable">{pseudonyme(n.user_id)}</td>
+      <td className="insecable">{n.user_id === null ? COMPTE_EFFACE : pseudonyme(n.user_id)}</td>
     </tr>
+  );
+}
+
+/**
+ * Paramètres de génération d'une ligne, hors genre et durée qui ont leur colonne :
+ * niveaux puis listes de style, dans l'ordre de l'écran de création. Ceux tirés au hasard sont marqués.
+ */
+function ParametresLigne({ nouvelle: n }: { nouvelle: LigneNouvelle }) {
+  if (!n.criteria) return <>–</>;
+  const lignes = parametres(n.criteria, n.drawn ?? []).filter((p) => p.libelle !== 'Durée' && p.libelle !== LISTES[0]?.libelle);
+  if (lignes.length === 0) return <>–</>;
+  return (
+    <ul className="parametres-ligne">
+      {lignes.map((p) => (
+        <li key={p.libelle}>
+          <span className="secondaire">{p.libelle}&nbsp;:</span> {p.valeur}
+          {p.origine === 'hasard' && <MarqueHasard />}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Repère d'un paramètre tiré au hasard : ✻ à l'écran (légende sous le titre du tableau), mots pour les lecteurs d'écran. */
+function MarqueHasard() {
+  return (
+    <>
+      <span className="marque-hasard" aria-hidden="true">
+        {'\u00a0✻'}
+      </span>
+      <span className="visuellement-cache"> (au hasard)</span>
+    </>
   );
 }
 
@@ -276,9 +319,18 @@ function Filtres({
     <form className="panneau-filtres" role="search" aria-label="Recherche et filtres des nouvelles" onSubmit={envoyer}>
       <div className="barre-recherche">
         <label htmlFor="q">Rechercher dans les titres et les textes</label>
-        <p id="aide-q" className="note">Ou saisir l’identifiant d’une nouvelle ou de sa génération pour l’ouvrir, ou celui d’un lecteur (U-XXXXXXXX).</p>
+        <p id="aide-q" className="note">
+          Ou saisir l’identifiant d’une nouvelle ou de sa génération pour l’ouvrir, ou celui d’un lecteur (U-XXXXXXXX).
+        </p>
         <div className="ligne-recherche">
-          <input id="q" type="search" aria-describedby="aide-q" maxLength={200} value={b.q} onChange={(e) => modifier({ q: e.target.value })} />
+          <input
+            id="q"
+            type="search"
+            aria-describedby="aide-q"
+            maxLength={200}
+            value={b.q}
+            onChange={(e) => modifier({ q: e.target.value })}
+          />
           <button type="submit" className="bouton-principal">
             Rechercher
           </button>

@@ -9,7 +9,7 @@ import { dateHeure } from '../lib/dates';
 import { messageErreur } from '../lib/erreurs';
 import { lireFiltres, requeteApi } from '../lib/filtres';
 import { ABANDONS, DUREES_RESSENTIES, libelleEtape, libelleGenre, libelleTag, MOTIFS, parametres, STATUTS } from '../lib/libelles';
-import { pseudonyme } from '../lib/pseudonyme';
+import { COMPTE_EFFACE, pseudonyme } from '../lib/pseudonyme';
 import type { OrigineListe } from './ListeNouvelles';
 
 type Etat = { id: string; fiche: Fiche } | { id: string; erreur: string };
@@ -173,7 +173,11 @@ function Contenu({ fiche }: { fiche: Fiche }) {
           <dd>{fiche.prompt_version}</dd>
           <dt>Lecteur</dt>
           <dd>
-            <Link to={`/nouvelles?utilisateur=${pseudonyme(fiche.user_id)}`}>{pseudonyme(fiche.user_id)}</Link>
+            {fiche.user_id === null ? (
+              COMPTE_EFFACE
+            ) : (
+              <Link to={`/nouvelles?utilisateur=${pseudonyme(fiche.user_id)}`}>{pseudonyme(fiche.user_id)}</Link>
+            )}
           </dd>
           <dt>Accord pour la bibliothèque</dt>
           <dd>{fiche.bibliotheque ? 'Oui' : 'Non'}</dd>

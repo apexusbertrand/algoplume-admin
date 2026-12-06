@@ -195,7 +195,35 @@ label.case {
   color: var(--texte);
 }
 
-/* La liste a onze colonnes : la page s'élargit et le tableau défile dans sa zone si l'écran est étroit. */
+/* Paramètres de génération dans la liste : à la suite, séparés par des points médians,
+   chaque paramètre insécable, pour garder des lignes basses. */
+.parametres-ligne {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 24rem;
+  max-width: 32rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.parametres-ligne li {
+  white-space: nowrap;
+}
+
+.parametres-ligne li:not(:last-child)::after {
+  content: '·';
+  margin: 0 0.45em;
+  color: var(--texte-secondaire);
+}
+
+.marque-hasard {
+  color: var(--or);
+}
+
+/* La liste a douze colonnes : la page s'élargit et le tableau défile dans sa zone si l'écran est étroit. */
 .contenu:has(.tableau-nouvelles) {
   max-width: 96rem;
 }

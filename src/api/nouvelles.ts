@@ -14,12 +14,17 @@ export type LigneNouvelle = {
   duration_min: number;
   word_count: number;
   target_words: number;
+  /** Paramètres de génération, comme sur la fiche. Absents d'une API antérieure au 7 décembre 2026. */
+  criteria?: Record<string, unknown>;
+  /** Paramètres tirés au hasard (`genre`, `intensites.enigme`…). */
+  drawn?: string[];
   stars: number | null;
   lecture: Lecture | null;
   signalement: StatutSignalement | null;
   model: string;
   prompt_version: string;
-  user_id: string;
+  /** Nul quand le compte du lecteur a été effacé (la nouvelle reste dans la bibliothèque). */
+  user_id: string | null;
   hidden: boolean;
   deleted: boolean;
   /** Seulement avec une recherche : mots trouvés entre ⟦ et ⟧, à afficher comme du texte. */
@@ -101,7 +106,8 @@ export type FicheNouvelle = {
   drawn: string[];
   prompt_version: string;
   model: string;
-  user_id: string;
+  /** Nul quand le compte du lecteur a été effacé. */
+  user_id: string | null;
   hidden: boolean;
   deleted_at: string | null;
   read_at: string | null;
@@ -145,12 +151,14 @@ function estLigne(v: unknown): v is LigneNouvelle {
     estNombre(v.duration_min) &&
     estNombre(v.word_count) &&
     estNombre(v.target_words) &&
+    (v.criteria === undefined || estObjet(v.criteria)) &&
+    (v.drawn === undefined || (Array.isArray(v.drawn) && v.drawn.every(estChaine))) &&
     estNombreOuNul(v.stars) &&
     (v.lecture === null || v.lecture === 'entiere' || v.lecture === 'abandonnee') &&
     (v.signalement === null || estStatut(v.signalement)) &&
     estChaine(v.model) &&
     estChaine(v.prompt_version) &&
-    estChaine(v.user_id) &&
+    estChaineOuNulle(v.user_id) &&
     typeof v.hidden === 'boolean' &&
     typeof v.deleted === 'boolean' &&
     (v.extrait === undefined || estChaineOuNulle(v.extrait))
@@ -173,7 +181,7 @@ function estFiche(v: unknown): v is FicheNouvelle {
     v.drawn.every(estChaine) &&
     estChaine(v.model) &&
     estChaine(v.prompt_version) &&
-    estChaine(v.user_id) &&
+    estChaineOuNulle(v.user_id) &&
     typeof v.hidden === 'boolean' &&
     typeof v.bibliotheque === 'boolean' &&
     estChaineOuNulle(v.deleted_at) &&
