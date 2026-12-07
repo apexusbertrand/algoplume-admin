@@ -137,7 +137,7 @@ type LigneFausse = {
   word_count: number;
   target_words: number;
   stars: number | null;
-  lecture: 'entiere' | 'abandonnee' | null;
+  lecture: 'entiere' | 'abandonnee' | 'commencee' | null;
   signalement: 'open' | 'upheld' | 'rejected' | null;
   model: string;
   prompt_version: string;
@@ -167,7 +167,7 @@ function nouvelles(): LigneFausse[] {
       word_count: duree * 220 + (i % 7) * 10 - 30,
       target_words: duree * 220,
       stars: i % 5 === 0 ? null : i % 5,
-      lecture: i % 4 === 0 ? 'entiere' : i % 4 === 1 ? 'abandonnee' : null,
+      lecture: i % 4 === 0 ? 'entiere' : i % 4 === 1 ? 'abandonnee' : i % 4 === 2 ? 'commencee' : null,
       signalement: i === 3 ? 'open' : null,
       model: i % 2 === 0 ? 'claude-sonnet-5-5' : 'mistral-large-3',
       prompt_version: i < 60 ? 'v2' : 'v1',
@@ -200,7 +200,12 @@ function listerNouvelles(toutes: LigneFausse[], p: URLSearchParams) {
   const genre = p.get('genre');
   if (genre) items = items.filter((n) => genre.split(',').includes(n.genre));
   const lecture = p.get('lecture');
-  if (lecture) items = items.filter((n) => lecture.split(',').includes(n.lecture ?? 'autre'));
+  if (lecture) {
+    const etats = lecture.split(',');
+    items = items.filter(
+      (n) => etats.includes(n.lecture ?? 'jamais') || (etats.includes('autre') && (n.lecture === 'commencee' || n.lecture === null)),
+    );
+  }
   const utilisateur = p.get('utilisateur');
   if (utilisateur)
     items = items.filter((n) => (n.user_id ?? '').replace(/-/g, '').slice(0, 8) === utilisateur.replace(/^U-/, '').toLowerCase());
@@ -311,6 +316,7 @@ function ficheNouvelle(n: LigneFausse) {
             created_at: n.created_at,
             updated_at: n.created_at,
           },
+    lecture_debut: n.lecture === null ? null : n.created_at,
     reading: n.lecture === 'entiere' ? { completed_at: n.created_at, active_seconds: 615, words_per_minute: 231.4 } : null,
     reports: [],
   };

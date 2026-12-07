@@ -4,7 +4,8 @@
  */
 import { creerAppel, ErreurApi, estChaine, estObjet, estUuid, type OptionsClient, type Relecture, type StatutSignalement } from './admin';
 
-export type Lecture = 'entiere' | 'abandonnee';
+/** Nul : jamais ouverte (avant le 8 décembre 2026 : ni lue en entier ni abandonnée). */
+export type Lecture = 'entiere' | 'abandonnee' | 'commencee';
 
 export type LigneNouvelle = {
   id: string;
@@ -114,6 +115,8 @@ export type FicheNouvelle = {
   bibliotheque: boolean;
   generation: Generation;
   rating: AvisComplet | null;
+  /** Premier début de lecture envoyé par l'app. Absent d'une API antérieure au 8 décembre 2026. */
+  lecture_debut?: string | null;
   reading: LectureTerminee | null;
   reports: SignalementNouvelle[];
 };
@@ -154,7 +157,7 @@ function estLigne(v: unknown): v is LigneNouvelle {
     (v.criteria === undefined || estObjet(v.criteria)) &&
     (v.drawn === undefined || (Array.isArray(v.drawn) && v.drawn.every(estChaine))) &&
     estNombreOuNul(v.stars) &&
-    (v.lecture === null || v.lecture === 'entiere' || v.lecture === 'abandonnee') &&
+    (v.lecture === null || v.lecture === 'entiere' || v.lecture === 'abandonnee' || v.lecture === 'commencee') &&
     (v.signalement === null || estStatut(v.signalement)) &&
     estChaine(v.model) &&
     estChaine(v.prompt_version) &&
@@ -190,6 +193,7 @@ function estFiche(v: unknown): v is FicheNouvelle {
     estNombre(g.cost_usd) &&
     Array.isArray(g.appels) &&
     (v.rating === null || (estObjet(v.rating) && Array.isArray(v.rating.tags))) &&
+    (v.lecture_debut === undefined || estChaineOuNulle(v.lecture_debut)) &&
     (v.reading === null || estObjet(v.reading)) &&
     Array.isArray(v.reports) &&
     v.reports.every((r) => estObjet(r) && estChaine(r.id) && estStatut(r.status))

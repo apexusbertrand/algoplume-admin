@@ -12,7 +12,7 @@ export type Sens = 'asc' | 'desc';
 export const TRIS = ['date', 'titre', 'genre', 'duree', 'mots', 'note', 'modele', 'version', 'pertinence'] as const;
 export type Tri = (typeof TRIS)[number];
 
-export const LECTURES_FILTRE = ['entiere', 'abandonnee', 'autre'] as const;
+export const LECTURES_FILTRE = ['entiere', 'abandonnee', 'commencee', 'jamais'] as const;
 export const SIGNALEMENTS_FILTRE = ['aucun', 'open', 'upheld', 'rejected'] as const;
 export const NIVEAU_MAX = 4;
 export const TAILLE_PAGE = 50;
@@ -139,7 +139,8 @@ export function lireFiltres(params: URLSearchParams): EtatFiltres {
   etat.toutHasard = p('tout_hasard') === '1';
   etat.note = plage(p('note'), 1, 5);
   etat.nonNotee = p('non_notee') === '1';
-  etat.lecture = liste(p('lecture'), LECTURES_FILTRE);
+  // « autre », des liens faits avant le 8 décembre 2026 : ni lue en entier ni abandonnée.
+  etat.lecture = liste(p('lecture')?.replace(/(^|,)autre(?=,|$)/, '$1commencee,jamais') ?? null, LECTURES_FILTRE);
   etat.signalement = liste(p('signalement'), SIGNALEMENTS_FILTRE);
   etat.modele = listeLibre(p('modele'));
   etat.version = listeLibre(p('version'));

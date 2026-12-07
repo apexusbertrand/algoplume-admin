@@ -153,7 +153,8 @@ function ajouterListe(
 export const LECTURES: Record<string, string> = {
   entiere: 'Lue en entier',
   abandonnee: 'Abandonnée',
-  autre: 'Ni lue en entier ni abandonnée',
+  commencee: 'Commencée',
+  jamais: 'Jamais ouverte',
 };
 
 export const DUREES_RESSENTIES: Record<string, string> = {
