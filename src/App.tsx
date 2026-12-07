@@ -7,13 +7,17 @@ import { Cadre } from './components/Cadre';
 import { Attente, Erreur } from './components/Message';
 import { messageErreur } from './lib/erreurs';
 import { Connexion } from './pages/Connexion';
+import { Couts } from './pages/Couts';
 import { DetailSignalement } from './pages/DetailSignalement';
 import { DoubleAuthentification } from './pages/DoubleAuthentification';
 import { FicheNouvelle } from './pages/FicheNouvelle';
 import { FileSignalements } from './pages/FileSignalements';
 import { ListeNouvelles } from './pages/ListeNouvelles';
+import { Qualite } from './pages/Qualite';
+import { Statistiques } from './pages/Statistiques';
 import { supabase } from './supabase';
 import './nouvelles.css';
+import './statistiques.css';
 
 export function App() {
   const etat = useSession();
@@ -23,7 +27,12 @@ export function App() {
   return <Portail key={etat.session.access_token} compte={etat.session.user.id} />;
 }
 
-type Acces = { type: 'verification' } | { type: 'refuse' } | { type: 'double_authentification' } | { type: 'ouvert' } | { type: 'erreur'; message: string };
+type Acces =
+  | { type: 'verification' }
+  | { type: 'refuse' }
+  | { type: 'double_authentification' }
+  | { type: 'ouvert' }
+  | { type: 'erreur'; message: string };
 
 /**
  * Contrôle d'accès, dans cet ordre : l'API dit si le compte est administrateur (un autre compte
@@ -92,6 +101,9 @@ function Portail({ compte }: { compte: string }) {
             <Route path="/signalements/:id" element={<DetailSignalement />} />
             <Route path="/nouvelles" element={<ListeNouvelles />} />
             <Route path="/nouvelles/:id" element={<FicheNouvelle />} />
+            <Route path="/statistiques" element={<Statistiques />} />
+            <Route path="/qualite" element={<Qualite />} />
+            <Route path="/couts" element={<Couts />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Cadre>

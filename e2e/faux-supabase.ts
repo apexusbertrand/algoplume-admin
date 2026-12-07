@@ -4,6 +4,7 @@
  * l'API suit docs/api-administration.md du dépôt de l'app.
  */
 import type { Page, Route } from '@playwright/test';
+import { comparaisonFaux, coutsFaux, croiseFaux, qualiteFaux, tableauFaux } from './faux-stats';
 
 export const URL_SUPABASE = 'http://supabase.test';
 export const CODE_VALIDE = '123456';
@@ -450,6 +451,16 @@ export async function installerFauxSupabase(page: Page, scenario: Scenario): Pro
           });
         }
         return repondre(200, ficheNouvelle(n));
+      }
+
+      // Lot C : statistiques, qualité, coûts (session aal2, comme toute route /admin).
+      if (sousChemin.startsWith('/admin/stats') || sousChemin === '/admin/qualite' || sousChemin === '/admin/comparaison') {
+        if (lireAal(autorisation) !== 'aal2') return repondre(403, { error: 'double_authentification_requise' });
+        if (sousChemin === '/admin/stats') return repondre(200, tableauFaux(url.searchParams));
+        if (sousChemin === '/admin/stats/croise') return repondre(200, croiseFaux(url.searchParams));
+        if (sousChemin === '/admin/stats/couts') return repondre(200, coutsFaux(url.searchParams));
+        if (sousChemin === '/admin/qualite') return repondre(200, qualiteFaux(url.searchParams));
+        return repondre(200, comparaisonFaux());
       }
 
       if (sousChemin === '/admin/reports') {

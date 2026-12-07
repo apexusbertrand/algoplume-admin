@@ -1,6 +1,7 @@
 import { config, supabase } from '../supabase';
 import { creerClientAdmin, type OptionsClient } from './admin';
 import { creerClientNouvelles } from './nouvelles';
+import { creerClientStats } from './stats';
 
 const options: OptionsClient = {
   supabaseUrl: config.supabaseUrl,
@@ -10,3 +11,4 @@ const options: OptionsClient = {
 
 export const clientAdmin = creerClientAdmin(options);
 export const clientNouvelles = creerClientNouvelles(options);
+export const clientStats = creerClientStats(options);
