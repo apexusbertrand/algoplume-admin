@@ -248,10 +248,16 @@ function Contenu({ fiche }: { fiche: Fiche }) {
       <RelectureAuto relecture={g.review} />
 
       <Section id="avis" titre="Avis et lecture">
-        {!fiche.rating && !fiche.reading ? (
+        {!fiche.rating && !fiche.reading && !fiche.lecture_debut ? (
           <p>Ni avis ni lecture enregistrés.</p>
         ) : (
           <dl className="proprietes">
+            {fiche.lecture_debut && (
+              <>
+                <dt>Commencée le</dt>
+                <dd>{dateHeure(fiche.lecture_debut)}</dd>
+              </>
+            )}
             {fiche.rating && (
               <>
                 <dt>Note</dt>

@@ -13,7 +13,7 @@ describe('filtres dans l’adresse', () => {
   it('relit et réécrit une adresse complète sans rien perdre', () => {
     const adresse =
       'q=phare&du=2026-11-01&au=2026-11-30&duree=5-15&genre=polar%2Cromance&enigme=2-4&ton=sombre&hasard=genre%2Cton' +
-      '&choisi=cadre&note=3-5&non_notee=1&lecture=entiere%2Cautre&signalement=aucun&modele=claude-sonnet-5-5' +
+      '&choisi=cadre&note=3-5&non_notee=1&lecture=entiere%2Ccommencee&signalement=aucun&modele=claude-sonnet-5-5' +
       '&version=v2&ecart_min=-10&ecart_max=10.5&bibliotheque=oui&utilisateur=U-7F3A9C21&supprimee=non&tri=titre&sens=asc&page=3';
     expect(aller(adresse)).toBe(adresse);
   });
@@ -29,6 +29,10 @@ describe('filtres dans l’adresse', () => {
     etat.intensites = { enigme: [0, 4], suspense: [3, 1] };
     etat.duree = [3, 45];
     expect(ecrireFiltres(etat).toString()).toBe('du=2026-11-01&au=2026-12-01&suspense=1-3&note=2-5');
+  });
+
+  it('lit l’ancienne valeur « autre » comme commencée ou jamais ouverte', () => {
+    expect(aller('lecture=autre%2Centiere')).toBe('lecture=commencee%2Cjamais%2Centiere');
   });
 
   it('normalise l’identifiant du lecteur', () => {

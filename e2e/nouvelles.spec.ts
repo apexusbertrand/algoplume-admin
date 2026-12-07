@@ -181,6 +181,22 @@ test('la recherche ouvre une fiche par son identifiant ou filtre par lecteur', a
   await expect(page.getByRole('table')).toContainText('40 nouvelles');
 });
 
+test('lecture à quatre états : commencée, jamais ouverte, et l’ancien lien « autre »', async ({ page }) => {
+  const journal = await entrer(page, '/nouvelles?lecture=autre');
+  // « autre » (avant le 8 décembre 2026) se lit comme commencée ou jamais ouverte.
+  await expect.poll(() => derniereListe(journal).get('lecture')).toBe('commencee,jamais');
+  const lecture = page.getByRole('group', { name: 'Lecture', exact: true });
+  await expect(lecture.getByLabel('Commencée', { exact: true })).toBeChecked();
+  await expect(lecture.getByLabel('Jamais ouverte', { exact: true })).toBeChecked();
+  await expect(lecture.getByLabel('Lue en entier', { exact: true })).not.toBeChecked();
+  const tableau = page.getByRole('table');
+  await expect(tableau.getByRole('cell', { name: 'Commencée', exact: true }).first()).toBeVisible();
+  await expect(tableau.getByRole('cell', { name: 'Lue en entier', exact: true })).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'La lettre effacée' }).click();
+  await expect(page.getByText('Commencée le')).toBeVisible();
+});
+
 test('sans le second facteur, aucune nouvelle n’est demandée à l’API', async ({ page }) => {
   const journal = await installerFauxSupabase(page, {
     admin: true,
