@@ -72,6 +72,8 @@ export type AvisComplet = {
   tags: string[];
   duration_feel: string | null;
   comment: string | null;
+  /** Autre point à améliorer, saisi par le lecteur (30 caractères). Absent d'une API antérieure au 9 décembre 2026. */
+  improvement?: string | null;
   abandoned_at: string | null;
   abandon_reason: string | null;
   progress: number;
@@ -192,7 +194,10 @@ function estFiche(v: unknown): v is FicheNouvelle {
     estNombre(g.target_words) &&
     estNombre(g.cost_usd) &&
     Array.isArray(g.appels) &&
-    (v.rating === null || (estObjet(v.rating) && Array.isArray(v.rating.tags))) &&
+    (v.rating === null ||
+      (estObjet(v.rating) &&
+        Array.isArray(v.rating.tags) &&
+        (v.rating.improvement === undefined || estChaineOuNulle(v.rating.improvement)))) &&
     (v.lecture_debut === undefined || estChaineOuNulle(v.lecture_debut)) &&
     (v.reading === null || estObjet(v.reading)) &&
     Array.isArray(v.reports) &&

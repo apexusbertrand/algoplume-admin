@@ -130,6 +130,7 @@ test('fiche : paramètres choisis et tirés, nouvelles voisines, proches et PDF'
   await expect(page.getByRole('cell', { name: 'Scène 1' })).toBeVisible();
   // Le commentaire du lecteur reste du texte.
   await expect(page.getByText('Très <i>beau</i>.')).toBeVisible();
+  await expect(page.getByText('Les <b>dialogues</b>')).toBeVisible();
   await expect(page.getByText('Non notée')).toBeVisible();
   await expect(page.getByRole('link', { name: 'U-7F3A9C21' })).toHaveAttribute('href', '/nouvelles?utilisateur=U-7F3A9C21');
   await expect(page.locator('.liste-proches li')).toHaveCount(2);

@@ -36,7 +36,7 @@ test('premier accès : enrôlement du second facteur puis traitement d’un sign
   await expect(genre).toContainText('Tiré au hasard');
   await expect(page.getByRole('row', { name: /Énigme/ })).toContainText('Choisi par le lecteur');
   await expect(page.locator('.texte-nouvelle em')).toHaveText('trop tard');
-  await expect(page.getByText('Rythme : a déçu')).toBeVisible();
+  await expect(page.getByText('Rythme : à améliorer')).toBeVisible();
 
   await page.getByLabel(/Note interne/).fill('Violence gratuite.');
   await page.getByRole('button', { name: 'Valider le signalement' }).click();

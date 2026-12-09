@@ -268,6 +268,12 @@ function Contenu({ fiche }: { fiche: Fiche }) {
                 <dd>{fiche.rating.duration_feel ? (DUREES_RESSENTIES[fiche.rating.duration_feel] ?? fiche.rating.duration_feel) : '–'}</dd>
                 <dt>Commentaire</dt>
                 <dd>{fiche.rating.comment ?? 'Aucun'}</dd>
+                {fiche.rating.improvement !== undefined && (
+                  <>
+                    <dt>Autre point à améliorer</dt>
+                    <dd>{fiche.rating.improvement ?? 'Aucun'}</dd>
+                  </>
+                )}
                 {fiche.rating.abandoned_at && (
                   <>
                     <dt>Abandonnée le</dt>

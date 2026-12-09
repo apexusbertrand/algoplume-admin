@@ -35,6 +35,10 @@ describe('filtres dans l’adresse', () => {
     expect(aller('lecture=autre%2Centiere')).toBe('lecture=commencee%2Cjamais%2Centiere');
   });
 
+  it('accepte les genres Amour et Sensuel', () => {
+    expect(aller('genre=amour%2Csensuel')).toBe('genre=amour%2Csensuel');
+  });
+
   it('normalise l’identifiant du lecteur', () => {
     expect(aller('utilisateur=7f3a9c21')).toBe('utilisateur=U-7F3A9C21');
   });
