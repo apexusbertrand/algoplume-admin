@@ -96,6 +96,17 @@ export type SignalementNouvelle = {
   reporter_id: string;
 };
 
+/**
+ * Thème libre saisi par le lecteur et ce que le cadrage en a gardé. `demande` et `retenu` passent à
+ * `null` quand le compte est effacé ; `motifs_ecartes` vaut `null` si le thème n'a pas été examiné.
+ */
+export type ThemeNouvelle = {
+  demande: string | null;
+  retenu: string | null;
+  motifs_ecartes: string[] | null;
+  message: string | null;
+};
+
 export type FicheNouvelle = {
   id: string;
   created_at: string;
@@ -117,6 +128,8 @@ export type FicheNouvelle = {
   bibliotheque: boolean;
   generation: Generation;
   rating: AvisComplet | null;
+  /** Thème libre, `null` sans thème. Absent d'une API antérieure au lot 9. */
+  theme?: ThemeNouvelle | null;
   /** Premier début de lecture envoyé par l'app. Absent d'une API antérieure au 8 décembre 2026. */
   lecture_debut?: string | null;
   reading: LectureTerminee | null;
@@ -170,6 +183,16 @@ function estLigne(v: unknown): v is LigneNouvelle {
   );
 }
 
+function estTheme(v: unknown): v is ThemeNouvelle {
+  return (
+    estObjet(v) &&
+    estChaineOuNulle(v.demande) &&
+    estChaineOuNulle(v.retenu) &&
+    (v.motifs_ecartes === null || (Array.isArray(v.motifs_ecartes) && v.motifs_ecartes.every(estChaine))) &&
+    estChaineOuNulle(v.message)
+  );
+}
+
 function estFiche(v: unknown): v is FicheNouvelle {
   if (!estObjet(v)) return false;
   const g = v.generation;
@@ -198,6 +221,7 @@ function estFiche(v: unknown): v is FicheNouvelle {
       (estObjet(v.rating) &&
         Array.isArray(v.rating.tags) &&
         (v.rating.improvement === undefined || estChaineOuNulle(v.rating.improvement)))) &&
+    (v.theme === undefined || v.theme === null || estTheme(v.theme)) &&
     (v.lecture_debut === undefined || estChaineOuNulle(v.lecture_debut)) &&
     (v.reading === null || estObjet(v.reading)) &&
     Array.isArray(v.reports) &&

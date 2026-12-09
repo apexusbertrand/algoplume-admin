@@ -126,6 +126,14 @@ test('fiche : paramètres choisis et tirés, nouvelles voisines, proches et PDF'
   await expect(tires).toContainText('Genre');
   await expect(tires).toContainText('Suspense');
   await expect(tires).not.toContainText('Énigme');
+  // Thème libre : la demande du lecteur, en texte, puis ce que le cadrage en a gardé.
+  await expect(choisis).toContainText('Thème libre');
+  await expect(choisis).toContainText('Un phare <b>hanté</b> et une bouteille de rhum');
+  const cadrage = page.locator('.cadrage-theme');
+  await expect(cadrage).toContainText('Un phare hanté');
+  await expect(cadrage).toContainText('Alcool');
+  await expect(cadrage).toContainText('On a gardé le phare hanté, sans l’alcool.');
+  await expect(page.getByRole('cell', { name: 'Cadrage du thème' })).toBeVisible();
   await expect(page.getByText('0,0771 $')).toBeVisible();
   await expect(page.getByRole('cell', { name: 'Scène 1' })).toBeVisible();
   // Le commentaire du lecteur reste du texte.

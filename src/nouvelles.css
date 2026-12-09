@@ -327,6 +327,10 @@ label.case {
   color: var(--or);
 }
 
+.cadrage-theme {
+  margin-top: 1.5rem;
+}
+
 .proprietes-etroites {
   grid-template-columns: 1fr;
 }
@@ -335,6 +339,10 @@ label.case {
   display: grid;
   grid-template-columns: 9rem 1fr;
   gap: 1rem;
+}
+
+.proprietes-etroites dd {
+  overflow-wrap: anywhere;
 }
 
 .tableau-appels {

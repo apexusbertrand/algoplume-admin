@@ -187,6 +187,14 @@ export async function creerPdf(fiche: FicheNouvelle): Promise<Uint8Array> {
     const cellules = [p.libelle, p.valeur, p.origine === 'hasard' ? 'Tiré au hasard' : 'Choisi par le lecteur'];
     cellules.forEach((t, i) => page.drawText(n(t), { x: colonnes[i] ?? MARGE, y, size: 9.5, font: romain, color: NOIR }));
   }
+  // Thème libre : jusqu'à 100 caractères, trop long pour la colonne Valeur, donc en paragraphe.
+  if (fiche.theme?.demande) {
+    m.espace(4);
+    m.paragraphe(mots(n(`Thème libre demandé par le lecteur : ${fiche.theme.demande}`), romain), 9.5, 13, NOIR);
+    if (fiche.theme.retenu && fiche.theme.retenu !== fiche.theme.demande) {
+      m.paragraphe(mots(n(`Thème retenu : ${fiche.theme.retenu}`), romain), 9.5, 13, NOIR);
+    }
+  }
   m.espace(12);
   m.paragraphe(mots(MENTION_IA, italique), 10, 14, GRIS);
   m.espace(10);

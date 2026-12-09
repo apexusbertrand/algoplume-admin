@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
-import type { FicheNouvelle as Fiche, LigneNouvelle, Proche } from '../api/nouvelles';
+import type { FicheNouvelle as Fiche, LigneNouvelle, Proche, ThemeNouvelle } from '../api/nouvelles';
 import { clientNouvelles } from '../api/client';
 import { Attente, Erreur } from '../components/Message';
 import { RelectureAuto } from '../components/RelectureAuto';
@@ -8,7 +8,17 @@ import { TexteNouvelle } from '../components/TexteNouvelle';
 import { dateHeure } from '../lib/dates';
 import { messageErreur } from '../lib/erreurs';
 import { lireFiltres, requeteApi } from '../lib/filtres';
-import { ABANDONS, DUREES_RESSENTIES, libelleEtape, libelleGenre, libelleTag, MOTIFS, parametres, STATUTS } from '../lib/libelles';
+import {
+  ABANDONS,
+  DUREES_RESSENTIES,
+  libelleEtape,
+  libelleGenre,
+  libelleMotifsTheme,
+  libelleTag,
+  MOTIFS,
+  parametres,
+  STATUTS,
+} from '../lib/libelles';
 import { COMPTE_EFFACE, pseudonyme } from '../lib/pseudonyme';
 import type { OrigineListe } from './ListeNouvelles';
 
@@ -123,6 +133,7 @@ function Contenu({ fiche }: { fiche: Fiche }) {
   const [pdf, setPdf] = useState<'pret' | 'en_cours' | 'erreur'>('pret');
   const lignes = parametres(fiche.criteria, fiche.drawn);
   const choisis = lignes.filter((p) => p.origine === 'choisi');
+  if (fiche.theme) choisis.push({ libelle: 'Thème libre', valeur: fiche.theme.demande ?? EFFACE, origine: 'choisi' });
   const tires = lignes.filter((p) => p.origine === 'hasard');
 
   async function telecharger() {
@@ -191,6 +202,7 @@ function Contenu({ fiche }: { fiche: Fiche }) {
           <ListeParametres titre="Choisis par le lecteur" lignes={choisis} />
           <ListeParametres titre="Tirés au hasard" lignes={tires} />
         </div>
+        {fiche.theme && <CadrageTheme theme={fiche.theme} />}
       </Section>
 
       <Section id="generation" titre="Génération">
@@ -334,6 +346,33 @@ function Section({ id, titre, children }: { id: string; titre: string; children:
       <h2 id={`titre-${id}`}>{titre}</h2>
       {children}
     </section>
+  );
+}
+
+const EFFACE = 'Effacé avec le compte';
+
+/** Ce que le cadrage a gardé du thème libre ; tout reste du texte, jamais du HTML. */
+function CadrageTheme({ theme }: { theme: ThemeNouvelle }) {
+  return (
+    <div className="colonne-parametres cadrage-theme">
+      <h3>Cadrage du thème libre</h3>
+      <dl className="proprietes proprietes-etroites">
+        <div className="paire">
+          <dt>Retenu</dt>
+          <dd>{theme.retenu ?? (theme.demande === null ? EFFACE : 'Rien')}</dd>
+        </div>
+        <div className="paire">
+          <dt>Écarté</dt>
+          <dd>{libelleMotifsTheme(theme.motifs_ecartes)}</dd>
+        </div>
+        {theme.message !== null && (
+          <div className="paire">
+            <dt>Message au lecteur</dt>
+            <dd>{theme.message}</dd>
+          </div>
+        )}
+      </dl>
+    </div>
   );
 }
 
