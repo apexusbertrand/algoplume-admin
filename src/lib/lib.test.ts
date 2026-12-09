@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ConfigInvalide, lireConfig } from '../config';
 import { dateHeure } from './dates';
-import { libelleTag, parametres } from './libelles';
+import { libelleGenre, libelleTag, parametres } from './libelles';
 import { pseudonyme } from './pseudonyme';
 import { decouper } from './texte';
 
@@ -61,7 +61,9 @@ describe('paramètres et origine', () => {
 describe('libellés', () => {
   it('traduit les tags de notation', () => {
     expect(libelleTag('fin:+')).toBe('Fin : a plu');
-    expect(libelleTag('rythme:-')).toBe('Rythme : a déçu');
+    expect(libelleTag('rythme:-')).toBe('Rythme : à améliorer');
+    expect(libelleGenre('amour')).toBe('Amour');
+    expect(libelleGenre('sensuel')).toBe('Sensuel');
   });
   it('formate les dates à l’heure de Paris', () => {
     expect(dateHeure('2026-12-04T08:12:00Z')).toBe('04/12/2026 09:12');

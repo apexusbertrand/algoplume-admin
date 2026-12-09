@@ -40,12 +40,15 @@ const CATEGORIES_TAGS: Record<string, string> = {
   longueur: 'Longueur',
 };
 
-/** `fin:+` devient « Fin : a plu », `rythme:-` devient « Rythme : a déçu ». */
+/**
+ * `fin:+` devient « Fin : a plu », `rythme:-` devient « Rythme : à améliorer » (« Ce qui vous a plu »
+ * et « À améliorer » dans la note de fin de l'app, quelle que soit la note).
+ */
 export function libelleTag(tag: string): string {
   const [categorie, sens] = tag.split(':');
   const nom = CATEGORIES_TAGS[categorie ?? ''] ?? categorie ?? tag;
   if (sens === '+') return `${nom} : a plu`;
-  if (sens === '-') return `${nom} : a déçu`;
+  if (sens === '-') return `${nom} : à améliorer`;
   return nom;
 }
 
@@ -77,6 +80,8 @@ export const LISTES: { cle: string; libelle: string; valeurs: Record<string, str
       historique: 'Historique',
       feel_good: 'Feel-good',
       frisson: 'Frisson',
+      amour: 'Amour',
+      sensuel: 'Sensuel',
     },
   },
   { cle: 'ton', libelle: 'Ton', valeurs: { leger: 'Léger', neutre: 'Neutre', sombre: 'Sombre' } },

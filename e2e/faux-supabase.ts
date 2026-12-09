@@ -310,6 +310,7 @@ function ficheNouvelle(n: LigneFausse) {
             tags: ['fin:+'],
             duration_feel: 'juste',
             comment: 'Très <i>beau</i>.',
+            improvement: 'Les <b>dialogues</b>',
             abandoned_at: null,
             abandon_reason: null,
             progress: 1,
