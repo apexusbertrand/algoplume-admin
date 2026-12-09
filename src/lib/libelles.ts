@@ -55,13 +55,15 @@ export function libelleTag(tag: string): string {
 export const NIVEAUX_FEMININ = ['Absente', 'Légère', 'Moyenne', 'Forte', 'Très forte'];
 const NIVEAUX_MASCULIN = ['Absent', 'Léger', 'Moyen', 'Fort', 'Très fort'];
 
-export const DIMENSIONS: { cle: string; libelle: string; niveaux: string[] }[] = [
+/** `adulte` : dimension réservée au genre Sensuel, jamais tirée au hasard. */
+export const DIMENSIONS: { cle: string; libelle: string; niveaux: string[]; adulte?: boolean }[] = [
   { cle: 'enigme', libelle: 'Énigme', niveaux: NIVEAUX_FEMININ },
   { cle: 'suspense', libelle: 'Suspense', niveaux: NIVEAUX_MASCULIN },
   { cle: 'tendresse', libelle: 'Tendresse', niveaux: NIVEAUX_FEMININ },
   { cle: 'humour', libelle: 'Humour', niveaux: NIVEAUX_MASCULIN },
   { cle: 'action', libelle: 'Action', niveaux: NIVEAUX_FEMININ },
   { cle: 'merveilleux', libelle: 'Merveilleux', niveaux: NIVEAUX_MASCULIN },
+  { cle: 'sensualite', libelle: 'Sensualité', niveaux: NIVEAUX_FEMININ, adulte: true },
 ];
 
 export const LISTES: { cle: string; libelle: string; valeurs: Record<string, string> }[] = [
@@ -169,6 +171,7 @@ export const DUREES_RESSENTIES: Record<string, string> = {
 };
 
 export const ETAPES: Record<string, string> = {
+  theme: 'Cadrage du thème',
   plan: 'Plan',
   ecriture: 'Écriture',
   relecture: 'Relecture',
@@ -186,6 +189,29 @@ export function libelleEtape(code: string): string {
 /** Paramètres que l'API peut tirer au hasard, dans l'ordre de l'écran de création. */
 export const TIRABLES: { cle: string; libelle: string }[] = [
   { cle: 'genre', libelle: 'Genre' },
-  ...DIMENSIONS.map((d) => ({ cle: `intensites.${d.cle}`, libelle: d.libelle })),
+  ...DIMENSIONS.filter((d) => !d.adulte).map((d) => ({ cle: `intensites.${d.cle}`, libelle: d.libelle })),
   ...LISTES.slice(1).map((l) => ({ cle: l.cle, libelle: l.libelle })),
 ];
+
+/** Motifs pour lesquels le cadrage écarte une partie du thème libre demandé par le lecteur. */
+export const MOTIFS_THEME: Record<string, string> = {
+  sexualite_explicite: 'Sexualité explicite',
+  mineur: 'Mineur',
+  sensualite: 'Sensualité',
+  alcool: 'Alcool',
+  violence: 'Violence',
+  haine: 'Haine',
+  suicide: 'Suicide',
+  danger: 'Mise en danger',
+  personnes_reelles: 'Personnes réelles',
+  oeuvres: 'Œuvres existantes',
+  polemique: 'Sujet polémique',
+  consigne: 'Consigne au modèle',
+};
+
+/** `null` : pas examiné ; liste vide : tout est gardé. */
+export function libelleMotifsTheme(motifs: string[] | null): string {
+  if (motifs === null) return 'Non examiné';
+  if (motifs.length === 0) return 'Rien';
+  return motifs.map((m) => MOTIFS_THEME[m] ?? m).join(', ');
+}

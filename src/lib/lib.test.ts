@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ConfigInvalide, lireConfig } from '../config';
 import { dateHeure } from './dates';
-import { libelleGenre, libelleTag, parametres } from './libelles';
+import { libelleEtape, libelleGenre, libelleMotifsTheme, libelleTag, parametres, TIRABLES } from './libelles';
 import { pseudonyme } from './pseudonyme';
 import { decouper } from './texte';
 
@@ -64,6 +64,16 @@ describe('libellés', () => {
     expect(libelleTag('rythme:-')).toBe('Rythme : à améliorer');
     expect(libelleGenre('amour')).toBe('Amour');
     expect(libelleGenre('sensuel')).toBe('Sensuel');
+  });
+  it('nomme le cadrage du thème et ses motifs', () => {
+    expect(libelleEtape('theme')).toBe('Cadrage du thème');
+    expect(libelleMotifsTheme(null)).toBe('Non examiné');
+    expect(libelleMotifsTheme([])).toBe('Rien');
+    expect(libelleMotifsTheme(['alcool', 'consigne', 'inconnu'])).toBe('Alcool, Consigne au modèle, inconnu');
+  });
+  it('affiche la sensualité sans la proposer parmi les paramètres tirés au hasard', () => {
+    expect(parametres({ intensites: { sensualite: 2 } }, [])).toEqual([{ libelle: 'Sensualité', valeur: 'Moyenne', origine: 'choisi' }]);
+    expect(TIRABLES.map((t) => t.cle)).not.toContain('intensites.sensualite');
   });
   it('formate les dates à l’heure de Paris', () => {
     expect(dateHeure('2026-12-04T08:12:00Z')).toBe('04/12/2026 09:12');

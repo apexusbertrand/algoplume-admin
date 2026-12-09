@@ -154,6 +154,14 @@ describe('PDF', () => {
   });
 });
 
+describe('PDF avec un thème libre', () => {
+  it('écrit un thème de 100 caractères sans déborder ni échouer', async () => {
+    const demande = 'phare'.repeat(20);
+    const octets = await creerPdf({ ...FICHE, theme: { demande, retenu: 'Un phare', motifs_ecartes: ['alcool'], message: null } });
+    expect((await PDFDocument.load(octets)).getPageCount()).toBeGreaterThan(1);
+  });
+});
+
 describe('PDF d’une nouvelle de 3 et de 45 minutes', () => {
   const phrase = 'Le vent soufflait sur la lande, et la porte du phare grinçait comme une vieille horloge. ';
   for (const minutes of [3, 45]) {
@@ -194,6 +202,14 @@ describe('client des nouvelles', () => {
   it('remonte l’erreur de l’API', async () => {
     const { c } = client({ error: 'double_authentification_requise' }, 403);
     await expect(c.options()).rejects.toMatchObject({ status: 403, code: 'double_authentification_requise' });
+  });
+
+  it('lit le thème libre et refuse un thème mal formé', async () => {
+    const theme = { demande: 'Un phare', retenu: 'Un phare', motifs_ecartes: [], message: null };
+    await expect(client({ ...FICHE, theme }).c.lire(FICHE.id)).resolves.toMatchObject({ theme });
+    await expect(client({ ...FICHE, theme: null }).c.lire(FICHE.id)).resolves.toMatchObject({ theme: null });
+    const malForme = { ...theme, motifs_ecartes: 'alcool' };
+    await expect(client({ ...FICHE, theme: malForme }).c.lire(FICHE.id)).rejects.toMatchObject({ code: 'reponse_invalide' });
   });
 
   it('ne contacte pas l’API pour un identifiant qui n’est pas un UUID', async () => {
