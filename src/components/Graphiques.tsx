@@ -295,6 +295,7 @@ export function Carte({
   format,
   minimum,
   effectif,
+  vide = 'aucune nouvelle',
 }: {
   titre: string;
   lignes: string[];
@@ -308,6 +309,8 @@ export function Carte({
   minimum: number;
   /** Ce que compte l'effectif : « notes », « nouvelles ouvertes »… */
   effectif: string;
+  /** Texte lu pour une case sans valeur. */
+  vide?: string;
 }) {
   const avecSeuil = minimum > 1;
   const fiables = [...cases.values()].filter((c) => c.valeur !== null && c.effectif >= minimum).map((c) => c.valeur as number);
@@ -340,7 +343,7 @@ export function Carte({
                   if (!c) {
                     return (
                       <td key={colonne} className="case case-vide">
-                        <span className="visuellement-cache">aucune nouvelle</span>
+                        <span className="visuellement-cache">{vide}</span>
                       </td>
                     );
                   }

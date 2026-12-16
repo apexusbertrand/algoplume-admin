@@ -170,3 +170,56 @@ describe('comparaison A/B', () => {
     expect(lireComparaison({ ...test, recommandation: 'supprimer' })).toBeNull();
   });
 });
+
+const LECTEURS = {
+  aujourdhui: '2026-12-16',
+  lecteurs: {
+    inscrits: 412,
+    inscrits_30j: 96,
+    inscrits_30j_precedents: 71,
+    actifs_7j: 88,
+    actifs_30j: 203,
+    actifs_30j_precedents: 160,
+    avec_nouvelle: 351,
+    endormis: 148,
+    activation_7j: 0.7143,
+    activation_7j_effectif: 210,
+    fermetures_90j: 6,
+    comptes_internes: 4,
+  },
+  abonnes: {
+    total: 31,
+    essai: 9,
+    sans_renouvellement: 4,
+    probleme_paiement: 1,
+    par_produit: [{ produit: 'algoplume_mensuel', nombre: 22 }],
+  },
+  nouvelles: { total: 2840, sur_30j: 1210, sur_30j_precedents: 950 },
+  jours: [{ jour: '2026-12-16', nouvelles: 12, actifs: 9, inscriptions: 3 }],
+  repartition: [{ tranche: '1', lecteurs: 120 }],
+  cohortes: [{ semaine: '2026-12-14', inscrits: 18, semaines: [null, null, null, null, null, null, null, null] }],
+};
+
+describe('lecteurs', () => {
+  it('sans paramètre, réponse vérifiée, activation nulle acceptée', async () => {
+    const { api, appel } = client(json({ ...LECTEURS, lecteurs: { ...LECTEURS.lecteurs, activation_7j: null } }));
+    const l = await api.lecteurs();
+    expect(url(appel)).toBe('https://abc.supabase.co/functions/v1/api/admin/lecteurs');
+    expect(l.lecteurs.activation_7j).toBeNull();
+    expect(l.cohortes[0]?.semaines).toHaveLength(8);
+  });
+
+  it('refuse une réponse incomplète ou mal formée', async () => {
+    const mauvaises = [
+      { ...LECTEURS, abonnes: { ...LECTEURS.abonnes, total: '31' } },
+      { ...LECTEURS, lecteurs: { ...LECTEURS.lecteurs, actifs_30j: undefined } },
+      { ...LECTEURS, jours: [{ jour: '2026-12-16', nouvelles: 12, actifs: 9 }] },
+      { ...LECTEURS, cohortes: [{ semaine: '2026-12-14', inscrits: 18, semaines: ['10 %'] }] },
+      { ...LECTEURS, repartition: null },
+    ];
+    for (const corps of mauvaises) {
+      const { api } = client(json(corps));
+      await expect(api.lecteurs()).rejects.toMatchObject({ status: 502, code: 'reponse_invalide' });
+    }
+  });
+});
