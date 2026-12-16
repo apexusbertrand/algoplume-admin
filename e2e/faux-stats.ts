@@ -1,5 +1,5 @@
 /**
- * Réponses factices des statistiques (GET /admin/stats*, /admin/qualite, /admin/comparaison),
+ * Réponses factices des statistiques (GET /admin/stats*, /admin/qualite, /admin/comparaison, /admin/lecteurs),
  * à la forme décrite dans docs/api-administration.md du dépôt de l'app. Données fixes, sauf la
  * période et le nombre de nouvelles, qui suivent les paramètres pour vérifier ce que le site envoie.
  */
@@ -246,5 +246,67 @@ export function comparaisonFaux() {
     progression_score: 0.042,
     test_termine: false,
     recommandation: 'attendre',
+  };
+}
+
+/** Lundi de la semaine (Paris) qui contient `jour`. */
+function lundi(jour: string): string {
+  const d = new Date(`${jour}T00:00:00Z`);
+  return decaler(jour, -((d.getUTCDay() + 6) % 7));
+}
+
+/** GET /admin/lecteurs : 90 jours, douze cohortes ; la semaine en cours n'est pas finie. */
+export function lecteursFaux() {
+  const aujourdhui = jourParis();
+  const debut = decaler(aujourdhui, -89);
+  const semaineCourante = lundi(aujourdhui);
+  return {
+    aujourdhui,
+    lecteurs: {
+      inscrits: 412,
+      inscrits_30j: 96,
+      inscrits_30j_precedents: 71,
+      actifs_7j: 88,
+      actifs_30j: 203,
+      actifs_30j_precedents: 160,
+      avec_nouvelle: 351,
+      endormis: 148,
+      activation_7j: 0.7143,
+      activation_7j_effectif: 210,
+      fermetures_90j: 6,
+      comptes_internes: 4,
+    },
+    abonnes: {
+      total: 31,
+      essai: 9,
+      sans_renouvellement: 4,
+      probleme_paiement: 1,
+      par_produit: [
+        { produit: 'algoplume_mensuel', nombre: 22 },
+        { produit: 'algoplume_annuel', nombre: 9 },
+      ],
+    },
+    nouvelles: { total: 2840, sur_30j: 1210, sur_30j_precedents: 950 },
+    jours: jours(debut, aujourdhui).map((jour, i) => ({
+      jour,
+      nouvelles: 10 + Math.round(i / 3) + (i % 7 === 5 ? 12 : 0),
+      actifs: 7 + Math.round(i / 5),
+      inscriptions: 1 + (i % 4),
+    })),
+    repartition: [
+      { tranche: '1', lecteurs: 120 },
+      { tranche: '2-3', lecteurs: 98 },
+      { tranche: '4-10', lecteurs: 90 },
+      { tranche: '11+', lecteurs: 43 },
+    ],
+    cohortes: Array.from({ length: 12 }, (_, i) => {
+      const semaine = decaler(semaineCourante, -7 * i);
+      const inscrits = i === 3 ? 6 : 18 + i * 2;
+      return {
+        semaine,
+        inscrits,
+        semaines: Array.from({ length: 8 }, (_, k) => (k >= i ? null : Number((0.82 - 0.07 * k - 0.01 * i).toFixed(4)))),
+      };
+    }),
   };
 }

@@ -17,6 +17,7 @@ export function Cadre({ children }: { children: ReactNode }) {
           <Link to="/">Signalements</Link>
           <Link to="/nouvelles">Nouvelles</Link>
           <Link to="/statistiques">Statistiques</Link>
+          <Link to="/lecteurs">Lecteurs</Link>
           <Link to="/qualite">Qualité</Link>
           <Link to="/couts">Coûts</Link>
         </nav>

@@ -1,5 +1,6 @@
 /**
- * Statistiques, qualité et coûts (routes GET /admin/stats*, /admin/qualite et /admin/comparaison).
+ * Statistiques, qualité, coûts et lecteurs (routes GET /admin/stats*, /admin/qualite, /admin/comparaison
+ * et /admin/lecteurs).
  * Lecture seule, montants en dollars. Définitions des indicateurs : docs/api-administration.md
  * du dépôt de l'app (décisions 21 à 23).
  */
@@ -139,6 +140,40 @@ export type Comparaison =
       recommandation: 'attendre' | 'promouvoir' | 'retirer';
     };
 
+export type JourLecteurs = { jour: string; nouvelles: number; actifs: number; inscriptions: number };
+
+/** Suivi des lecteurs (lot D) : comptes internes et comptes fermés exclus, abonnés en production seulement. */
+export type Lecteurs = {
+  aujourdhui: string;
+  lecteurs: {
+    inscrits: number;
+    inscrits_30j: number;
+    inscrits_30j_precedents: number;
+    actifs_7j: number;
+    actifs_30j: number;
+    actifs_30j_precedents: number;
+    avec_nouvelle: number;
+    endormis: number;
+    activation_7j: number | null;
+    activation_7j_effectif: number;
+    fermetures_90j: number;
+    comptes_internes: number;
+  };
+  abonnes: {
+    total: number;
+    essai: number;
+    sans_renouvellement: number;
+    probleme_paiement: number;
+    par_produit: { produit: string; nombre: number }[];
+  };
+  nouvelles: { total: number; sur_30j: number; sur_30j_precedents: number };
+  /** 90 jours, du plus ancien à aujourd'hui. */
+  jours: JourLecteurs[];
+  repartition: { tranche: string; lecteurs: number }[];
+  /** Douze semaines d'inscription, la plus récente d'abord ; `semaines[k]` nul tant que la semaine k n'est pas finie. */
+  cohortes: { semaine: string; inscrits: number; semaines: (number | null)[] }[];
+};
+
 export type ClientStats = {
   /** `filtres` : mêmes paramètres que la liste des nouvelles, sans tri ni pagination. */
   tableau(filtres: URLSearchParams): Promise<TableauBord>;
@@ -146,6 +181,7 @@ export type ClientStats = {
   couts(depuis: string, jusqu: string): Promise<Couts>;
   qualite(depuis: string, jusqu: string, axe: Axe): Promise<Qualite>;
   comparaison(): Promise<Comparaison>;
+  lecteurs(): Promise<Lecteurs>;
 };
 
 const estNombre = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -339,6 +375,56 @@ export function lireComparaison(v: unknown): Comparaison | null {
   };
 }
 
+const LECTEURS_NOMBRES = [
+  'inscrits',
+  'inscrits_30j',
+  'inscrits_30j_precedents',
+  'actifs_7j',
+  'actifs_30j',
+  'actifs_30j_precedents',
+  'avec_nouvelle',
+  'endormis',
+  'activation_7j_effectif',
+  'fermetures_90j',
+  'comptes_internes',
+] as const;
+
+export function estLecteurs(v: unknown): v is Lecteurs {
+  if (!estObjet(v) || !estChaine(v.aujourdhui)) return false;
+  const l = v.lecteurs;
+  const a = v.abonnes;
+  const n = v.nouvelles;
+  return (
+    estObjet(l) &&
+    LECTEURS_NOMBRES.every((c) => estNombre(l[c])) &&
+    estNombreOuNul(l.activation_7j) &&
+    estObjet(a) &&
+    estNombre(a.total) &&
+    estNombre(a.essai) &&
+    estNombre(a.sans_renouvellement) &&
+    estNombre(a.probleme_paiement) &&
+    estListe(
+      a.par_produit,
+      (p): p is Lecteurs['abonnes']['par_produit'][number] => estObjet(p) && estChaine(p.produit) && estNombre(p.nombre),
+    ) &&
+    estObjet(n) &&
+    estNombre(n.total) &&
+    estNombre(n.sur_30j) &&
+    estNombre(n.sur_30j_precedents) &&
+    estListe(
+      v.jours,
+      (j): j is JourLecteurs =>
+        estObjet(j) && estChaine(j.jour) && estNombre(j.nouvelles) && estNombre(j.actifs) && estNombre(j.inscriptions),
+    ) &&
+    estListe(v.repartition, (r): r is Lecteurs['repartition'][number] => estObjet(r) && estChaine(r.tranche) && estNombre(r.lecteurs)) &&
+    estListe(
+      v.cohortes,
+      (c): c is Lecteurs['cohortes'][number] =>
+        estObjet(c) && estChaine(c.semaine) && estNombre(c.inscrits) && Array.isArray(c.semaines) && c.semaines.every(estNombreOuNul),
+    )
+  );
+}
+
 export function creerClientStats(options: OptionsClient): ClientStats {
   const appeler = creerAppel(options);
   const invalide = () => new ErreurApi(502, 'reponse_invalide');
@@ -388,6 +474,12 @@ export function creerClientStats(options: OptionsClient): ClientStats {
       const lu = lireComparaison(await appeler('/comparaison'));
       if (!lu) throw invalide();
       return lu;
+    },
+
+    async lecteurs() {
+      const corps = await appeler('/lecteurs');
+      if (!estLecteurs(corps)) throw invalide();
+      return corps;
     },
   };
 }

@@ -12,6 +12,7 @@ import { DetailSignalement } from './pages/DetailSignalement';
 import { DoubleAuthentification } from './pages/DoubleAuthentification';
 import { FicheNouvelle } from './pages/FicheNouvelle';
 import { FileSignalements } from './pages/FileSignalements';
+import { Lecteurs } from './pages/Lecteurs';
 import { ListeNouvelles } from './pages/ListeNouvelles';
 import { Qualite } from './pages/Qualite';
 import { Statistiques } from './pages/Statistiques';
@@ -104,6 +105,7 @@ function Portail({ compte }: { compte: string }) {
             <Route path="/statistiques" element={<Statistiques />} />
             <Route path="/qualite" element={<Qualite />} />
             <Route path="/couts" element={<Couts />} />
+            <Route path="/lecteurs" element={<Lecteurs />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Cadre>
